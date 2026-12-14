@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import '../styles.css';
 import { SiteProvider } from './site';
 import { DemoBanner, Footer, Header } from './components/Layout';
@@ -18,7 +18,7 @@ const StatsIndex = named(stats, 'StatsIndex'), ModulePage = named(stats, 'Module
 const CatList = named(cats, 'CatList'), CatDetail = named(cats, 'CatDetail');
 const Programs = named(content, 'Programs'), ProgramDetail = named(content, 'ProgramDetail'), NewsList = named(content, 'NewsList'), NewsDetail = named(content, 'NewsDetail');
 const Events = named(content, 'Events'), EventDetail = named(content, 'EventDetail'), Multimedia = named(content, 'Multimedia'), Projects = named(content, 'Projects'), ProjectDetail = named(content, 'ProjectDetail');
-const Transparency = named(info, 'Transparency'), About = named(info, 'About'), CmsPage = named(info, 'CmsPage'), Search = named(info, 'Search'), SiteMap = named(info, 'SiteMap');
+const About = named(info, 'About'), CmsPage = named(info, 'CmsPage'), Search = named(info, 'Search'), SiteMap = named(info, 'SiteMap');
 
 /** Desplaza al inicio (o al ancla) en cada cambio de ruta y mueve el foco al contenido para lectores de pantalla. */
 function ScrollManager() {
@@ -59,7 +59,7 @@ function App() {
             <Route path="/multimedia" element={<Multimedia />} />
             <Route path="/proyectos" element={<Projects />} />
             <Route path="/proyectos/:slug" element={<ProjectDetail />} />
-            <Route path="/transparencia" element={<Transparency />} />
+            <Route path="/transparencia" element={<Navigate to="/" replace />} />
             <Route path="/sobre-idead" element={<About />} />
             <Route path="/pagina/:slug" element={<CmsPage />} />
             <Route path="/buscar" element={<Search />} />

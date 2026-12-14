@@ -25,6 +25,8 @@ php artisan key:generate -q
 touch database/database.sqlite
 php artisan migrate --seed --force -q
 php artisan db:seed --class=DemoDataSeeder --force -q
+# La información oficial se aplica de nuevo al final: deja como reales los CAT y programas oficiales.
+php artisan db:seed --class=UniversidadTolimaSeeder --force -q
 rm -f storage/logs/*.log
 
 cp "$ROOT/scripts/paquete-local/INICIAR-PORTAL.bat" "$ROOT/scripts/paquete-local/LEEME.txt" "$PKG/"

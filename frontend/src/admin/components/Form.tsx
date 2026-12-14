@@ -7,7 +7,7 @@ import { RichText } from './RichText';
 export type FieldDef = {
   name: string;
   label: string;
-  type: 'text' | 'textarea' | 'html' | 'number' | 'date' | 'datetime' | 'select' | 'relation' | 'multirelation' | 'checkbox' | 'image' | 'repeater' | 'email' | 'url' | 'password';
+  type: 'text' | 'textarea' | 'html' | 'number' | 'date' | 'datetime' | 'select' | 'relation' | 'multirelation' | 'checkbox' | 'image' | 'gallery' | 'repeater' | 'email' | 'url' | 'password';
   required?: boolean;
   help?: string;
   options?: { value: string; label: string }[];
@@ -67,6 +67,54 @@ function ImageField({ value, onChange, url }: { value: unknown; onChange: (v: un
   );
 }
 
+/** Galería de varias fotos (carrusel de la noticia): subir, reordenar y quitar. El valor es la lista de ids. */
+function GalleryField({ value, onChange, items }: { value: unknown; onChange: (v: unknown) => void; items?: { id: number; url: string }[] }) {
+  const ids = (Array.isArray(value) ? value : []).map(Number);
+  const [urls, setUrls] = useState<Record<number, string>>(() => Object.fromEntries((items ?? []).map((x) => [x.id, x.url])));
+  useEffect(() => { if (items?.length) setUrls((u) => ({ ...u, ...Object.fromEntries(items.map((x) => [x.id, x.url])) })); }, [items]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const add = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true); setErr(null);
+    const next = [...ids];
+    try {
+      for (const f of Array.from(files).slice(0, 12 - ids.length)) {
+        const r = await admin.upload<{ id: number; url: string }>('uploads/image', f);
+        next.push(r.id); setUrls((u) => ({ ...u, [r.id]: r.url }));
+      }
+    } catch (x) { setErr(errorText(x)); } finally { setBusy(false); onChange(next); }
+  };
+  const move = (k: number, d: number) => { const n = [...ids]; const [x] = n.splice(k, 1); n.splice(k + d, 0, x); onChange(n); };
+  return (
+    <div className="mt-1">
+      <ul className="flex flex-wrap gap-2">
+        {ids.map((id, k) => (
+          <li key={id} className="group relative h-24 w-24 overflow-hidden rounded-xl border border-line bg-warm shadow-sm">
+            {urls[id] ? <img src={urls[id]} alt={`Foto ${k + 1}`} className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-xs text-muted">Foto {k + 1}</span>}
+            <span className="absolute top-1 left-1 rounded-full bg-black/60 px-1.5 text-[0.65rem] font-bold text-white">{k + 1}</span>
+            <span className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 px-1 py-0.5 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+              <button type="button" disabled={k === 0} onClick={() => move(k, -1)} aria-label="Mover a la izquierda" className="text-white disabled:opacity-30"><Icon name="chevronLeft" /></button>
+              <button type="button" onClick={() => onChange(ids.filter((x) => x !== id))} aria-label="Quitar foto" className="text-white"><Icon name="trash" /></button>
+              <button type="button" disabled={k === ids.length - 1} onClick={() => move(k, 1)} aria-label="Mover a la derecha" className="text-white disabled:opacity-30"><Icon name="chevronRight" /></button>
+            </span>
+          </li>
+        ))}
+        {ids.length < 12 && (
+          <li>
+            <label className="grid h-24 w-24 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-ut-red/40 text-center text-xs font-semibold text-ut-red hover:bg-ut-red-50">
+              <span><Icon name="plus" className="mx-auto text-2xl" />{busy ? 'Subiendo…' : 'Agregar fotos'}</span>
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+            </label>
+          </li>
+        )}
+      </ul>
+      <p className="mt-1 text-xs text-muted">Hasta 12 fotos. Se muestran en carrusel después de la portada, en este orden. Solo fotos con autorización de uso de imagen.</p>
+      {err && <p className="mt-1 text-sm text-ut-red">{err}</p>}
+    </div>
+  );
+}
+
 function Repeater({ def, value, onChange }: { def: FieldDef; value: unknown; onChange: (v: unknown) => void }) {
   const rows = (Array.isArray(value) ? value : []) as Record<string, unknown>[];
   const set = (i: number, k: string, v: unknown) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
@@ -88,7 +136,7 @@ function Repeater({ def, value, onChange }: { def: FieldDef; value: unknown; onC
   );
 }
 
-export function FieldInput({ def, value, onChange, error, compact, imageUrl }: { def: FieldDef; value: unknown; onChange: (v: unknown) => void; error?: string; compact?: boolean; imageUrl?: string | null }) {
+export function FieldInput({ def, value, onChange, error, compact, imageUrl }: { def: FieldDef; value: unknown; onChange: (v: unknown) => void; error?: string; compact?: boolean; imageUrl?: unknown }) {
   const opts = useOptions(def.type === 'relation' || def.type === 'multirelation' ? def.endpoint : undefined);
   const id = `f-${def.name}-${useId()}`;
   const [extra, setExtra] = useState<Record<string, unknown>[]>([]);
@@ -152,7 +200,10 @@ export function FieldInput({ def, value, onChange, error, compact, imageUrl }: {
         </label>
       );
     case 'image':
-      input = <ImageField value={value} onChange={onChange} url={imageUrl} />;
+      input = <ImageField value={value} onChange={onChange} url={imageUrl as string | null | undefined} />;
+      break;
+    case 'gallery':
+      input = <GalleryField value={value} onChange={onChange} items={imageUrl as { id: number; url: string }[] | undefined} />;
       break;
     case 'repeater':
       input = <Repeater def={def} value={value} onChange={onChange} />;

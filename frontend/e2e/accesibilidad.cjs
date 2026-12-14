@@ -3,7 +3,7 @@ const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js')
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
-  for (const path of ['/', '/estadisticas/estudiantes', '/cat/cat-ibague', '/noticias', '/transparencia', '/admin/login']) {
+  for (const path of ['/', '/estadisticas/estudiantes', '/cat/cat-ibague', '/noticias', '/proyectos', '/admin/login']) {
     await p.goto((process.env.BASE_URL || 'http://localhost:5173') + path, { waitUntil: 'networkidle' });
     await p.waitForTimeout(800);
     await p.addScriptTag({ content: axeSrc });

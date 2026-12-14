@@ -54,12 +54,9 @@ export function Pending({ text = 'Información pendiente de actualización', det
   );
 }
 
-export function DemoBadge({ className = '' }: { className?: string }) {
-  return (
-    <span title="Datos de demostración: no son cifras oficiales" className={`inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[0.68rem] font-bold tracking-wide text-amber-900 uppercase ${className}`}>
-      Demo
-    </span>
-  );
+/** Las etiquetas DEMO ya no se muestran (decisión del IDEAD); en producción no se publican datos de demostración. */
+export function DemoBadge(_props: { className?: string }) {
+  return null;
 }
 
 export function Badge({ children, tone = 'gray' }: { children: ReactNode; tone?: 'gray' | 'red' | 'green' | 'amber' | 'teal' | 'blue' }) {

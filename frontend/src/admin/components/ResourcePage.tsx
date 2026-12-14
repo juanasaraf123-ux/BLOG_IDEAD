@@ -26,7 +26,7 @@ export interface ResourceConfig {
   filters?: { name: string; label: string; options: { value: string; label: string }[] }[];
   /** Transforma el registro cargado en valores de formulario (p. ej. relaciones → arreglos de ids). */
   toForm?: (r: Row) => Row;
-  imageUrls?: (r: Row) => Record<string, string | null | undefined>;
+  imageUrls?: (r: Row) => Record<string, unknown>;
   defaults?: Row;
   /** Ícono del encabezado. */
   icon?: string;
@@ -125,7 +125,7 @@ function Editor({ cfg, id, onClose, onSaved }: { cfg: ResourceConfig; id: number
           {cfg.icon && <span className="admin-glass grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl"><Icon name={cfg.icon} /></span>}
           <div className="min-w-0"><p className="text-[0.68rem] font-bold tracking-[0.14em] text-white/75 uppercase">{id ? 'Editar registro' : 'Nuevo registro'}</p><h2 className="truncate text-lg font-extrabold">{cfg.title}</h2></div>
           {status && <StatusBadge s={status} />}
-          {item?.is_demo && <Badge tone="amber">Demo</Badge>}
+          
           <button onClick={onClose} className="relative ml-auto rounded-xl p-2 text-xl text-white hover:bg-white/15" aria-label="Cerrar" autoFocus><Icon name="close" /></button>
         </header>
         {id && cfg.entity && (
@@ -143,7 +143,7 @@ function Editor({ cfg, id, onClose, onSaved }: { cfg: ResourceConfig; id: number
               <fieldset disabled={!editable || busy} className="admin-card grid gap-x-5 gap-y-4 p-5 md:grid-cols-2">
                 <legend className="sr-only">Datos del registro</legend>
                 {cfg.fields.map((f) => (
-                  <div key={f.name} className={f.full || ['html', 'textarea', 'repeater', 'multirelation', 'image'].includes(f.type) ? 'md:col-span-2' : ''}>
+                  <div key={f.name} className={f.full || ['html', 'textarea', 'repeater', 'multirelation', 'image', 'gallery'].includes(f.type) ? 'md:col-span-2' : ''}>
                     <FieldInput def={f} value={form[f.name]} onChange={(v) => setForm((x) => ({ ...x, [f.name]: v }))} error={errors[f.name]?.[0] ?? Object.entries(errors).find(([k]) => k.startsWith(`${f.name}.`))?.[1]?.[0]} imageUrl={imgs[f.name]} />
                   </div>
                 ))}
@@ -341,7 +341,7 @@ export function ResourcePage({ cfg, embedded = false, hideDescription = false }:
                         )}
                         <span className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                           {cfg.workflowField && r[cfg.workflowField] && <span className="rounded-full bg-white/95 shadow-sm"><StatusBadge s={r[cfg.workflowField]} /></span>}
-                          {r.is_demo && <Badge tone="amber">Demo</Badge>}
+                          
                         </span>
                       </span>
                       <span className="flex flex-1 flex-col p-4">
@@ -367,7 +367,7 @@ export function ResourcePage({ cfg, embedded = false, hideDescription = false }:
               {!loading && data?.data.length === 0 && <tr><td colSpan={9}><Empty /></td></tr>}
               {!loading && data?.data.map((r) => (
                 <tr key={r.id}>
-                  {cfg.columns.map((c, i) => <td key={c.key} className={`px-4 py-3 ${i === 0 ? 'font-semibold text-ink' : 'text-[#4a4f55]'}`}>{c.render ? c.render(r) : String(r[c.key] ?? '—')}{c.key === cfg.columns[0].key && r.is_demo && <> <Badge tone="amber">Demo</Badge></>}</td>)}
+                  {cfg.columns.map((c, i) => <td key={c.key} className={`px-4 py-3 ${i === 0 ? 'font-semibold text-ink' : 'text-[#4a4f55]'}`}>{c.render ? c.render(r) : String(r[c.key] ?? '—')}</td>)}
                   {cfg.workflowField && <td className="px-4 py-3"><StatusBadge s={r[cfg.workflowField]} /></td>}
                   <td className="px-4 py-3 text-right"><Button variant="secondary" onClick={() => setEditing(r.id)}><Icon name="edit" /> Abrir</Button></td>
                 </tr>

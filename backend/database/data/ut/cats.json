@@ -12,7 +12,7 @@
  },
  {
   "slug": "cat-bogota-sede-administrativa",
-  "name": "CAT Bogotá – Sede administrativa y posgrados",
+  "name": "CAT Sede Administrativa",
   "municipio": "Bogotá, D.C.",
   "dane": "11001",
   "departamento": "11",
@@ -89,7 +89,7 @@
  },
  {
   "slug": "cat-kennedy",
-  "name": "CAT Kennedy (Bogotá)",
+  "name": "CAT Kennedy",
   "municipio": "Bogotá, D.C.",
   "dane": "11001",
   "departamento": "11",
@@ -243,7 +243,7 @@
  },
  {
   "slug": "cat-suba",
-  "name": "CAT Suba (Bogotá)",
+  "name": "CAT Suba",
   "municipio": "Bogotá, D.C.",
   "dane": "11001",
   "departamento": "11",
@@ -254,7 +254,7 @@
  },
  {
   "slug": "cat-tunal",
-  "name": "CAT Tunal (Bogotá)",
+  "name": "CAT Tunal",
   "municipio": "Bogotá, D.C.",
   "dane": "11001",
   "departamento": "11",

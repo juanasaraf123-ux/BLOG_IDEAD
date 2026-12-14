@@ -115,7 +115,7 @@ export function CatPicker({ cats }: { cats: CatSummary[] }) {
 }
 
 /** Tarjeta de la segunda fila del boceto: icono y título rojos en línea, texto breve, enlace y foto a la derecha. */
-export function FeatureCard({ icon, title, children, link, linkLabel, image, imageAlt = '' }: { icon: string; title: string; children: ReactNode; link: string; linkLabel: string; image?: string | null; imageAlt?: string }) {
+export function FeatureCard({ icon, title, children, link, linkLabel, image, imageAlt = '', media }: { icon: string; title: string; children: ReactNode; link: string; linkLabel: string; image?: string | null; imageAlt?: string; media?: ReactNode }) {
   return (
     <article className="group flex h-full min-h-[9.5rem] overflow-hidden rounded-2xl border border-white bg-white/95 shadow-[0_8px_24px_-10px_rgba(120,20,20,0.3)]">
       <div className="flex min-w-0 flex-1 flex-col p-4">
@@ -124,7 +124,7 @@ export function FeatureCard({ icon, title, children, link, linkLabel, image, ima
         <Link to={link} className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-ut-red hover:underline">{linkLabel} <Icon name="arrowRight" /></Link>
       </div>
       <div className="w-[40%] shrink-0 overflow-hidden">
-        {image ? <img src={image} alt={imageAlt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <Placeholder />}
+        {media ?? (image ? <img src={image} alt={imageAlt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <Placeholder />)}
       </div>
     </article>
   );
@@ -146,7 +146,7 @@ export function CoverageCard({ cats }: { cats: CatSummary[] }) {
         <Link to="/cat" className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-white/20 px-4 py-1.5 text-sm font-bold whitespace-nowrap ring-1 ring-white/40 hover:bg-white hover:text-ut-red">Explorar mapa <Icon name="arrowRight" /></Link>
       </div>
       <div className="pointer-events-none relative w-[46%] shrink-0 py-1 pr-8 opacity-95 [&_figcaption]:hidden [&_path]:stroke-white">
-        <ColombiaMap title="Departamentos con Centros de Atención Tutorial del IDEAD" values={byDept} formatValue={(v) => `${v} CAT`} className="h-full w-full" />
+        <ColombiaMap title="Departamentos con Centros de Atención Tutorial del IDEAD" values={byDept} formatValue={(v) => (v === 1 ? "1 CAT disponible" : `${v} CAT disponibles`)} emptyLabel="No hay CAT disponibles" className="h-full w-full" />
       </div>
       <Link to="/cat" aria-label="Explorar el mapa de cobertura" className="absolute top-1/2 right-2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white text-ut-red shadow-lg hover:scale-110"><Icon name="chevronRight" /></Link>
     </article>
@@ -236,9 +236,7 @@ export function CatCoverage({ cats }: { cats: CatSummary[] }) {
       </div>
       <div>
         <ColombiaMap title="Mapa de Colombia con los departamentos donde el IDEAD tiene Centros de Atención Tutorial" values={byDept} selected={dept}
-          onSelect={(code) => setDept(code)} formatValue={(v) => `${v} CAT`}
-          points={cats.filter((c) => c.latitude !== null).map((c) => ({ id: c.slug, lat: c.latitude as number, lng: c.longitude as number, label: c.name, active: c.slug === cat?.slug }))}
-          onPointSelect={setSlug} />
+          onSelect={(code) => setDept(code)} formatValue={(v) => (v === 1 ? "1 CAT disponible" : `${v} CAT disponibles`)} emptyLabel="No hay CAT disponibles" />
         {dept && <button onClick={() => setDept(null)} className="mt-1 text-sm font-semibold text-ut-red hover:underline">Quitar filtro de departamento</button>}
       </div>
     </section>

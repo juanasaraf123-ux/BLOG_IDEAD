@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { admin, errorText } from '../../shared/api';
 import { fmtBytes, fmtDateTime, fmtNumber, label } from '../../shared/format';
-import { BarChart, Donut, LineChart, ModuleBars } from '../components/DashCharts';
+import { BarChart, Donut, LineChart } from '../components/DashCharts';
 import { ColombiaMap } from '../../portal/components/ColombiaMap';
 import { Icon } from '../../shared/icons';
 import { Badge, ErrorBox, Spinner, useAsync } from '../../shared/ui';
@@ -15,6 +15,9 @@ type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
 const CONF_TONE: Record<string, 'green' | 'gray' | 'amber' | 'red'> = { publico: 'green', interno: 'gray', restringido: 'amber', financiero: 'red' };
 
 // ------------------------------------------------------------------ Tablero
+
+/** Pendientes que se muestran (los de indicadores y solicitudes se retiraron del menú). */
+const VISIBLE_PENDING = ['contenidos_en_revision'];
 
 const PENDING_LABELS: Record<string, [string, string, string]> = {
   lotes_por_revisar: ['Cargas de indicadores por revisar', '/cargas', 'search'], lotes_por_publicar: ['Cargas aprobadas por publicar', '/cargas', 'upload'],
@@ -30,7 +33,6 @@ const QUICK: { to: string; label: string; text: string; icon: string; tone: stri
   { to: '/r/actividades', label: 'Crear Actividad', text: 'Agenda y calendario', icon: 'calendar', tone: 'from-idead-teal to-idead-teal-dark', perms: ['content.create', 'content.publish'] },
   { to: '/informes', label: 'Generar Reportes', text: 'PDF y Excel', icon: 'download', tone: 'from-idead-blue to-[#1d4f88]', perms: ['reports.internal.export', 'petty_cash.view'] },
   { to: '/h/cat', label: 'CAT y Mapas', text: 'Fichas territoriales', icon: 'pin', tone: 'from-ut-red to-ut-red-dark', perms: ['cats.edit', 'entities.publish', 'programs.edit'] },
-  { to: '/cargas', label: 'Cargar Indicadores', text: 'Datos por período', icon: 'upload', tone: 'from-idead-blue to-[#1d4f88]', perms: ['indicators.submit', 'indicators.review'] },
   { to: '/bases', label: 'Bases de Datos', text: 'Estudiantes, docentes…', icon: 'table', tone: 'from-idead-teal to-idead-teal-dark', perms: ['records.view', 'records.import'] },
   { to: '/documentos', label: 'Documentos', text: 'Actas y contratos', icon: 'file', tone: 'from-ut-red to-ut-red-dark', perms: ['documents.view.internal', 'documents.upload'] },
   { to: '/h/caja-menor', label: 'Caja Menor', text: 'Gastos y facturas', icon: 'money', tone: 'from-idead-teal to-idead-teal-dark', perms: ['petty_cash.view'] },
@@ -48,14 +50,6 @@ const KPI_CARDS: { key: string; label: string; icon: string; tone: string; glow:
   { key: 'projects', label: 'Proyectos', icon: 'project', tone: 'bg-idead-blue-50 text-idead-blue', glow: 'from-idead-blue/10', to: '/h/proyectos' },
 ];
 
-/** Estados de las cargas de indicadores, con color e icono (nunca solo color). */
-const SUBMISSION_STATES: { key: string; label: string; text: string; icon: string; tone: string }[] = [
-  { key: 'borrador', label: 'En borrador', text: 'Cargas sin enviar', icon: 'file', tone: 'border-[#ddd5cd] bg-warm text-[#55504b]' },
-  { key: 'enviado', label: 'Por revisar', text: 'Enviadas por las oficinas', icon: 'search', tone: 'border-amber-300/60 bg-amber-50 text-amber-900' },
-  { key: 'devuelto', label: 'Devueltas', text: 'Requieren corrección', icon: 'alert', tone: 'border-ut-red/30 bg-ut-red-50 text-ut-red-dark' },
-  { key: 'aprobado', label: 'Por publicar', text: 'Aprobadas, sin publicar', icon: 'upload', tone: 'border-idead-blue/25 bg-idead-blue-50 text-[#1d4f88]' },
-  { key: 'publicado', label: 'Publicadas', text: 'Visibles en el portal', icon: 'check', tone: 'border-idead-teal/30 bg-idead-teal-50 text-idead-teal-dark' },
-];
 
 const ACTIVITY_ICON: Record<string, [string, string]> = {
   News: ['book', 'bg-ut-red-50 text-ut-red'], Event: ['calendar', 'bg-idead-teal-50 text-idead-teal-dark'], MediaItem: ['image', 'bg-idead-blue-50 text-idead-blue'],
@@ -96,12 +90,11 @@ export function Dashboard() {
   const today = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   const charts = data?.charts;
   const territory = (charts?.territory ?? {}) as Record<string, { name: string; value: number }>;
-  const subs = (charts?.submissions ?? {}) as Record<string, number>;
-  const demo = charts?.is_demo ? <Badge tone="amber">DEMO</Badge> : null;
+  const demo = null;
 
   const recent = data?.recent && (
     <Card title="Actividad Reciente" icon="history"
-      action={can('audit.view') ? <Link to="/auditoria" className="inline-flex items-center gap-1 text-sm font-semibold text-ut-red underline-offset-2 hover:underline">Ver todas <Icon name="arrowRight" /></Link> : undefined}>
+>
       {data.recent.length === 0 ? <p className="text-sm text-muted">Sin cambios registrados.</p> : (
         <ol className="space-y-1">
           {data.recent.map((r: Row) => {
@@ -180,7 +173,7 @@ export function Dashboard() {
                         )}
                       </span>
                       <span className="mt-1 block truncate text-sm text-muted" title={k.label}>{k.label}</span>
-                      <span className="block truncate text-[0.7rem] text-muted/80" title={v.note}>{v.note}{v.is_demo ? ' · DEMO' : ''}</span>
+                      <span className="block truncate text-[0.7rem] text-muted/80" title={v.note}>{v.note}</span>
                     </span>
                   </>
                 );
@@ -215,9 +208,6 @@ export function Dashboard() {
                   </div>
                 </Card>
               </div>
-              <Card title="Comportamiento de los indicadores" subtitle="Por módulo del portal" icon="chart">
-                <ModuleBars modules={charts.modules} />
-              </Card>
             </>
           )}
         </div>
@@ -225,26 +215,10 @@ export function Dashboard() {
         <aside className="min-w-0 space-y-5" aria-label="Actividad y accesos">
           {recent}
           {quickCard}
-          {charts && (
-            <Card title="Estado de las cargas" subtitle="Indicadores enviados por las oficinas" icon="upload"
-              action={<Link to="/cargas" className="text-sm font-semibold text-ut-red hover:underline">Ver</Link>}>
-              <ul className="space-y-2">
-                {SUBMISSION_STATES.map((st) => (
-                  <li key={st.key}>
-                    <Link to="/cargas" className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition hover:shadow-sm ${st.tone}`}>
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/80 text-base"><Icon name={st.icon} /></span>
-                      <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{st.label}</span><span className="block truncate text-[0.7rem] opacity-80">{st.text}</span></span>
-                      <span className="font-display text-xl font-extrabold tabular-nums">{subs[st.key] ?? 0}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-          {data && Object.keys(data.pending).length > 0 && (
+          {data && Object.keys(data.pending).some((k) => VISIBLE_PENDING.includes(k)) && (
             <Card title="Mis pendientes" icon="clock">
               <ul className="space-y-1.5">
-                {Object.entries(data.pending as Record<string, number>).map(([k, v]) => (
+                {Object.entries(data.pending as Record<string, number>).filter(([k]) => VISIBLE_PENDING.includes(k)).map(([k, v]) => (
                   <li key={k}>
                     <Link to={PENDING_LABELS[k]?.[1] ?? '/'} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-ivory">
                       <span className={`grid h-8 min-w-8 place-items-center rounded-full px-1.5 text-sm font-bold ${v > 0 ? 'bg-ut-red text-white' : 'bg-idead-teal-50 text-idead-teal-dark'}`}>{v}</span>
@@ -255,13 +229,6 @@ export function Dashboard() {
                 ))}
               </ul>
             </Card>
-          )}
-          {data?.indicators && (
-            <section className="admin-card p-4">
-              <div className="flex items-end justify-between"><p className="text-sm font-semibold text-ink">Indicadores con datos publicados</p><p className="font-display text-lg font-extrabold text-ink">{data.indicators.con_datos_publicados}<span className="text-sm font-semibold text-muted"> / {data.indicators.total}</span></p></div>
-              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#f3eee9]"><div className="h-full rounded-full bg-gradient-to-r from-idead-teal to-idead-teal-dark" style={{ width: `${Math.round((data.indicators.con_datos_publicados / data.indicators.total) * 100)}%` }} /></div>
-              <p className="mt-1.5 text-xs text-muted">{data.indicators.metodologia_validada} con metodología validada</p>
-            </section>
           )}
         </aside>
       </div>

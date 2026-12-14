@@ -7,6 +7,8 @@ import type { EventCard, NewsCard, Paginated } from '../../shared/types';
 import { Badge, DemoBadge, ErrorBox, Pending, SectionTitle, Spinner, useAsync, useDocumentTitle } from '../../shared/ui';
 import { DataTable } from '../../shared/DataTable';
 import { PageShell } from '../components/Layout';
+import { PageHero } from '../components/PageHero';
+import { IdeadAvatar, NewsPost, PhotoCarousel } from '../components/Social';
 import { ProgressBars, TrendChart } from '../components/Charts';
 import { PROJECT_STATUS_TONE } from '../components/Widgets';
 import { useFilterOptions } from '../components/Filters';
@@ -25,82 +27,98 @@ function Pager({ page, last, onPage }: { page: number; last: number; onPage: (p:
   );
 }
 
-const Cover = ({ url, alt }: { url: string | null; alt: string }) =>
-  url ? <img src={url} alt={alt} loading="lazy" className="aspect-[16/9] w-full object-cover" /> : (
-    <div className="grid aspect-[16/9] w-full place-items-center bg-gradient-to-br from-ut-red to-ut-red-900 text-white/90" aria-hidden><span className="font-extrabold tracking-[0.3em]">IDEAD</span></div>
-  );
-
 // ------------------------------------------------------------------ Programas
+
+const LEVEL_STYLE: Record<string, { bar: string; icon: string; soft: string }> = {
+  'Profesional universitario': { bar: 'from-ut-red to-ut-red-dark', icon: 'graduation', soft: 'bg-ut-red-50 text-ut-red-dark' },
+  'Tecnológico': { bar: 'from-[#20a99c] to-[#13786f]', icon: 'settings', soft: 'bg-[#e8f3f0] text-[#13786f]' },
+  'Técnico profesional': { bar: 'from-[#e0a019] to-[#a8740a]', icon: 'settings', soft: 'bg-amber-50 text-amber-900' },
+  'Especialización': { bar: 'from-[#2869b2] to-[#1d4f88]', icon: 'book', soft: 'bg-[#e9f0f9] text-[#1d4f88]' },
+  'Maestría': { bar: 'from-[#8a5cc8] to-[#5b3a8c]', icon: 'flask', soft: 'bg-[#f3ecfb] text-[#5b3a8c]' },
+  'Doctorado': { bar: 'from-ink to-black', icon: 'flask', soft: 'bg-surface text-ink' },
+};
+const levelStyle = (l?: string | null) => LEVEL_STYLE[l ?? ''] ?? { bar: 'from-ut-red to-ut-red-dark', icon: 'graduation', soft: 'bg-ut-red-50 text-ut-red-dark' };
+const heroChip = (active: boolean) => `rounded-full px-4 py-1.5 text-sm font-semibold transition ${active ? 'bg-white text-ut-red shadow-md' : 'bg-white/12 text-white ring-1 ring-white/30 hover:bg-white/20'}`;
+const cardCls = 'group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-[0_10px_28px_-20px_rgb(120_20_30/0.55)] transition hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_rgb(120_20_30/0.6)]';
 
 export function Programs() {
   useDocumentTitle('Oferta académica');
   const opts = useFilterOptions();
   const [params, setParams] = useSearchParams();
-  const level = params.get('level') ?? '';
   const cat = params.get('cat') ?? '';
-  const set = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }); };
-  return (
-    <PageShell title="Oferta académica" intro="Programas de pregrado y posgrado a distancia del IDEAD y los CAT donde se ofrecen. Consulte también los indicadores de acceso en Estadísticas.">
-      <div className="mb-5 flex flex-wrap gap-3">
-        <label className="flex flex-col text-xs font-bold text-muted uppercase">Nivel
-          <select value={level} onChange={(e) => set('level', e.target.value)} className="mt-1 rounded-lg border border-line px-2 py-2 text-sm text-ink normal-case">
-            <option value="">Todos</option>{opts.data?.levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-col text-xs font-bold text-muted uppercase">CAT
-          <select value={cat} onChange={(e) => set('cat', e.target.value)} className="mt-1 rounded-lg border border-line px-2 py-2 text-sm text-ink normal-case">
-            <option value="">Todos</option>{opts.data?.cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
-        <Link to="/estadisticas/oferta-academica" className="ml-auto self-end font-semibold text-ut-red hover:underline">Indicadores de oferta y acceso →</Link>
-      </div>
-      <ProgramCards filters={{ level, cat }} />
-    </PageShell>
-  );
-}
-
-/** Tarjetas de programas agrupadas por nivel: lo esencial a la vista (nivel, modalidad, duración, SNIES, CAT). */
-function ProgramCards({ filters }: { filters: { level: string; cat: string } }) {
-  const { data, error, loading } = useAsync(() => publicGet<Any[]>('programs', { level_id: filters.level, cat: filters.cat }), [filters.level, filters.cat]);
+  const [level, setLevel] = useState('');
   const [q, setQ] = useState('');
-  if (loading) return <Spinner />;
-  if (error) return <ErrorBox message={error} />;
-  const rows = (data ?? []).filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()));
+  const set = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }); };
+  const { data, error, loading } = useAsync(() => publicGet<Any[]>('programs', { cat }), [cat]);
+  const all = data ?? [];
+  const levels = [...new Set(all.map((p) => p.level ?? 'Otros'))];
+  const rows = all.filter((p) => (!level || (p.level ?? 'Otros') === level) && (!q || p.name.toLowerCase().includes(q.toLowerCase())));
   const groups = [...new Set(rows.map((p) => p.level ?? 'Otros'))];
   return (
     <div>
-      <label className="mb-6 flex max-w-md items-center gap-2 rounded-full border border-line bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-ut-red/30">
-        <Icon name="search" className="text-muted" /><span className="sr-only">Buscar programa</span>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar programa…" className="w-full bg-transparent py-2.5 text-sm focus:outline-none" />
-      </label>
-      {rows.length === 0 && <Pending text="No hay programas con estos filtros." />}
-      <div className="space-y-10">
-        {groups.map((g) => (
-          <section key={g} aria-labelledby={`nivel-${g}`}>
-            <h2 id={`nivel-${g}`} className="mb-4 flex items-center gap-3 text-xl font-extrabold text-ink">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-ut-red-50 text-lg text-ut-red"><Icon name="graduation" /></span>{g}
-              <span className="text-sm font-semibold text-muted">{rows.filter((p) => (p.level ?? 'Otros') === g).length}</span>
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {rows.filter((p) => (p.level ?? 'Otros') === g).map((p) => (
-                <li key={p.slug}>
-                  <Link to={`/programas/${p.slug}`} className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-ut-red/40 hover:shadow-lg">
-                    <p className="text-lg leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name} {p.is_demo && <DemoBadge />}</p>
-                    <ul className="mt-3 flex flex-wrap gap-1.5 text-xs">
-                      <li className="rounded-full bg-ut-red-50 px-2.5 py-1 font-semibold text-ut-red-dark capitalize">{p.modality}</li>
-                      {p.duration_semesters && <li className="rounded-full bg-surface px-2.5 py-1 font-semibold text-ink">{p.duration_semesters} semestres</li>}
-                      {p.snies_code && <li className="rounded-full bg-surface px-2.5 py-1 font-semibold text-ink">SNIES {p.snies_code}</li>}
-                    </ul>
-                    <p className="mt-auto flex items-center justify-between pt-4 text-sm">
-                      <span className="text-muted">{p.cats_count ? `Se ofrece en ${p.cats_count} CAT` : label(p.status)}</span>
-                      <span className="inline-flex items-center gap-1 font-bold text-ut-red">Ver programa <Icon name="arrowRight" /></span>
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <PageHero title="Oferta académica" icon="graduation" crumb="Programas" intro="Programas a distancia de pregrado y posgrado del IDEAD, cerca de ti en los Centros de Atención Tutorial."
+        stats={data ? [[String(all.length), 'programas'], [String(levels.length), 'niveles']] : undefined}>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex min-w-[16rem] flex-1 items-center gap-2 rounded-full bg-white px-4 text-ink shadow-lg sm:max-w-sm">
+            <Icon name="search" className="text-muted" /><span className="sr-only">Buscar programa</span>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="¿Qué quieres estudiar?" className="w-full bg-transparent py-2.5 text-sm focus:outline-none" />
+          </label>
+          <label className="flex items-center gap-2 rounded-full bg-white/12 px-3 ring-1 ring-white/30">
+            <Icon name="building" /><span className="sr-only">CAT</span>
+            <select value={cat} onChange={(e) => set('cat', e.target.value)} className="bg-transparent py-2 text-sm font-semibold text-white focus:outline-none [&>option]:text-ink">
+              <option value="">Todos los CAT</option>{opts.data?.cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => setLevel('')} aria-pressed={!level} className={heroChip(!level)}>Todos</button>
+          {levels.map((l) => <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l} className={heroChip(level === l)}>{l}</button>)}
+        </div>
+      </PageHero>
+      <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
+        {loading && <Spinner />}
+        {error && <ErrorBox message={error} />}
+        {!loading && rows.length === 0 && <Pending text="No hay programas con estos filtros." />}
+        <div className="space-y-12">
+          {groups.map((g) => {
+            const st = levelStyle(g);
+            const list = rows.filter((p) => (p.level ?? 'Otros') === g);
+            return (
+              <section key={g} aria-labelledby={`nivel-${g}`}>
+                <h2 id={`nivel-${g}`} className="mb-5 flex items-center gap-3 text-xl font-extrabold text-ink">
+                  <span className={`grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br text-xl text-white shadow-md ${st.bar}`}><Icon name={st.icon} /></span>
+                  {g}<span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${st.soft}`}>{list.length}</span>
+                  <span className="h-px flex-1 bg-line" aria-hidden />
+                </h2>
+                <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {list.map((p) => (
+                    <li key={p.slug}>
+                      <Link to={`/programas/${p.slug}`} className={cardCls}>
+                        <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${st.bar}`}>
+                          <span className="absolute -top-10 -right-8 h-32 w-32 rounded-full border-[16px] border-white/15" aria-hidden />
+                          <span className="absolute -bottom-12 left-8 h-28 w-28 rounded-full bg-white/10" aria-hidden />
+                          <Icon name={st.icon} className="absolute right-5 bottom-3 text-6xl text-white/25 transition group-hover:scale-110" />
+                          <span className="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink capitalize shadow">{p.modality}</span>
+                        </div>
+                        <div className="flex flex-1 flex-col p-5">
+                          <p className="text-[1.1rem] leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name}</p>
+                          <ul className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                            <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">Duración</span><span className="font-bold text-ink">{p.duration_semesters ? `${p.duration_semesters} semestres` : 'Por confirmar'}</span></li>
+                            <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">SNIES</span><span className="font-bold text-ink">{p.snies_code ?? 'Por confirmar'}</span></li>
+                          </ul>
+                          <p className="mt-auto flex items-center justify-between pt-5 text-sm">
+                            <span className="text-muted">{p.cats_count ? `En ${p.cats_count} CAT` : p.credits ? `${p.credits} créditos` : ''}</span>
+                            <span className="inline-flex items-center gap-1 font-bold text-ut-red">Conocer <Icon name="arrowRight" className="transition group-hover:translate-x-1" /></span>
+                          </p>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -148,6 +166,8 @@ export function ProgramDetail() {
 
 // ------------------------------------------------------------------ Noticias
 
+const STORY_ICON: Record<string, string> = { institucional: 'building', academica: 'graduation', investigacion: 'flask', bienestar: 'heart', territorio: 'pin', eventos: 'calendar' };
+
 export function NewsList() {
   useDocumentTitle('Noticias');
   const [params, setParams] = useSearchParams();
@@ -156,32 +176,54 @@ export function NewsList() {
   const cats = useAsync(() => publicGet<{ slug: string; name: string }[]>('news-categories'), []);
   const { data, error, loading } = useAsync(() => publicGet<Paginated<NewsCard>>('news', { page, category }), [page, category]);
   const set = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); if (k !== 'page') p.delete('page'); setParams(p); };
+  const posts = data?.data ?? [];
+  const story = (slug: string, name: string, icon: string) => (
+    <li key={slug || 'todas'}>
+      <button type="button" onClick={() => set('category', slug)} aria-pressed={category === slug} className="group flex w-20 flex-col items-center gap-1.5">
+        <span className={`grid h-[4.25rem] w-[4.25rem] place-items-center rounded-full p-[3px] transition ${category === slug ? 'bg-gradient-to-tr from-[#f5a623] via-ut-red to-[#8e1fb0]' : 'bg-line group-hover:bg-ut-red/40'}`}>
+          <span className="grid h-full w-full place-items-center rounded-full border-[3px] border-white bg-gradient-to-br from-ut-red-50 to-white text-2xl text-ut-red"><Icon name={icon} /></span>
+        </span>
+        <span className={`w-full truncate text-center text-xs ${category === slug ? 'font-bold text-ink' : 'text-muted'}`}>{name}</span>
+      </button>
+    </li>
+  );
   return (
-    <PageShell title="Noticias y publicaciones" intro="Novedades institucionales del IDEAD.">
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Categorías">
-        <button onClick={() => set('category', '')} aria-pressed={!category} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${!category ? 'bg-ut-red text-white' : 'border border-line hover:border-ut-red'}`}>Todas</button>
-        {cats.data?.map((c) => <button key={c.slug} onClick={() => set('category', c.slug)} aria-pressed={category === c.slug} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${category === c.slug ? 'bg-ut-red text-white' : 'border border-line hover:border-ut-red'}`}>{c.name}</button>)}
-      </div>
-      {loading && <Spinner />}
-      {error && <ErrorBox message={error} />}
-      {data && data.data.length === 0 && <Pending text="No hay noticias publicadas en esta categoría." />}
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {data?.data.map((n) => (
-          <li key={n.slug} className="fade-in">
-            <Link to={`/noticias/${n.slug}`} className="group block h-full overflow-hidden rounded-2xl border border-line bg-white hover:shadow-lg">
-              <Cover url={n.image_url} alt="" />
-              <div className="p-5">
-                <p className="text-sm font-extrabold text-ut-red">{n.category} {n.is_demo && <DemoBadge />}</p>
-                <h2 className="mt-1 text-lg leading-snug font-bold text-ink group-hover:underline">{n.title}</h2>
-                <p className="mt-1 text-xs text-muted">{fmtDate(n.date)}</p>
-                {n.summary && <p className="mt-2 line-clamp-3 text-sm text-muted">{n.summary}</p>}
+    <div>
+      <PageHero title="Noticias" icon="book" crumb="Noticias" intro="El día a día del IDEAD y sus Centros de Atención Tutorial, en fotos." stats={data ? [[String(data.total), 'publicaciones']] : undefined} />
+      <div className="mx-auto max-w-[1100px] px-4 py-6 lg:px-8">
+        {/* Historias: categorías */}
+        <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2 [scrollbar-width:none]" aria-label="Categorías">
+          {story('', 'Todas', 'home')}
+          {cats.data?.map((c) => story(c.slug, c.name, STORY_ICON[c.slug] ?? 'book'))}
+        </ul>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:justify-center">
+          <div className="space-y-8">
+            {loading && <Spinner />}
+            {error && <ErrorBox message={error} />}
+            {!loading && posts.length === 0 && <Pending text="No hay noticias publicadas en esta categoría." />}
+            {posts.map((n) => <div key={n.slug} id={`post-${n.slug}`} className="scroll-mt-28"><NewsPost n={n} /></div>)}
+            {data && <Pager page={data.current_page} last={data.last_page} onPage={(p) => set('page', String(p))} />}
+          </div>
+          {posts.length > 0 && (
+            <aside className="hidden lg:block">
+              <div className="sticky top-28 rounded-[1.5rem] border border-line bg-white p-5 shadow-sm">
+                <div className="flex items-center gap-3"><IdeadAvatar size="h-14 w-14" />
+                  <div className="leading-tight"><p className="font-extrabold text-ink">idead.ut</p><p className="text-xs text-muted">Instituto de Educación a Distancia · Universidad del Tolima</p></div>
+                </div>
+                <p className="mt-4 mb-2 text-xs font-bold tracking-wide text-muted uppercase">Publicaciones recientes</p>
+                <ul className="grid grid-cols-3 gap-1">
+                  {posts.slice(0, 9).map((n) => (
+                    <li key={n.slug}><a href={`#post-${n.slug}`} onClick={(e) => { e.preventDefault(); document.getElementById(`post-${n.slug}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} title={n.title} className="block aspect-square overflow-hidden rounded-md bg-ut-red-50">
+                      {(n.images?.[0] ?? n.image_url) ? <img src={n.images?.[0] ?? n.image_url!} alt="" loading="lazy" className="h-full w-full object-cover transition hover:scale-105" /> : <span className="grid h-full place-items-center text-ut-red"><Icon name="book" /></span>}
+                    </a></li>
+                  ))}
+                </ul>
               </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {data && <Pager page={data.current_page} last={data.last_page} onPage={(p) => set('page', String(p))} />}
-    </PageShell>
+            </aside>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -197,7 +239,7 @@ export function NewsDetail() {
       {n && (
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <article>
-            {n.image_url && <img src={n.image_url} alt={n.title} className="mb-6 w-full rounded-xl" />}
+            {(n.images?.length || n.image_url) && <div className="mb-6 overflow-hidden rounded-2xl"><PhotoCarousel images={n.images?.length ? n.images : [n.image_url]} alt={n.title} aspect="aspect-video" /></div>}
             {n.summary && <p className="mb-4 text-xl text-ink">{n.summary}</p>}
             <div className="prose-idead" dangerouslySetInnerHTML={{ __html: n.body ?? '' }} />
           </article>
@@ -214,44 +256,58 @@ export function NewsDetail() {
 
 // ------------------------------------------------------------------ Actividades
 
-const CATEGORY_TONE: Record<string, string> = {
-  'académica': 'bg-ut-red-50 text-ut-red-dark', cultural: 'bg-[#e8f3f0] text-[#13786f]', deportiva: 'bg-[#e9f0f9] text-[#1d4f88]',
-  institucional: 'bg-amber-50 text-amber-900', bienestar: 'bg-[#f3ecfb] text-[#5b3a8c]', investigación: 'bg-[#e9f0f9] text-[#1d4f88]',
+const CATEGORY_STYLE: Record<string, { chip: string; bar: string; icon: string }> = {
+  'académica': { chip: 'bg-ut-red-50 text-ut-red-dark', bar: 'from-ut-red to-ut-red-dark', icon: 'graduation' },
+  cultural: { chip: 'bg-[#e8f3f0] text-[#13786f]', bar: 'from-[#20a99c] to-[#13786f]', icon: 'heart' },
+  deportiva: { chip: 'bg-[#e9f0f9] text-[#1d4f88]', bar: 'from-[#2869b2] to-[#1d4f88]', icon: 'people' },
+  institucional: { chip: 'bg-amber-50 text-amber-900', bar: 'from-[#e0a019] to-[#a8740a]', icon: 'building' },
+  bienestar: { chip: 'bg-[#f3ecfb] text-[#5b3a8c]', bar: 'from-[#8a5cc8] to-[#5b3a8c]', icon: 'heart' },
+  investigación: { chip: 'bg-[#e9f0f9] text-[#1d4f88]', bar: 'from-[#2869b2] to-[#1d4f88]', icon: 'flask' },
 };
-const catTone = (c?: string | null) => CATEGORY_TONE[(c ?? '').toLowerCase()] ?? 'bg-surface text-ink';
+const catStyle = (c?: string | null) => CATEGORY_STYLE[(c ?? '').toLowerCase()] ?? { chip: 'bg-surface text-ink', bar: 'from-ut-red to-ut-red-dark', icon: 'calendar' };
 const monthKey = (iso: string) => iso.slice(0, 7);
 const monthName = (key: string) => new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(new Date(`${key}-01T12:00`));
 const hour = (iso: string) => new Date(iso).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const daysUntil = (iso: string) => Math.ceil((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+const timeRange = (e: EventCard) => `${hour(e.starts_at)}${e.ends_at ? (e.ends_at.slice(0, 10) === e.starts_at.slice(0, 10) ? ` – ${hour(e.ends_at)}` : ` – ${fmtDate(e.ends_at)}`) : ''}`;
 
-/** Calendario pequeño del mes: marca los días con actividades; al tocar un día se va a esa actividad. */
+/** Calendario del mes: los días con actividad se marcan con el color de su categoría; al tocar uno se va a la actividad. */
 function MiniCalendar({ events, month, onMonth }: { events: EventCard[]; month: string; onMonth: (m: string) => void }) {
   const [y, m] = month.split('-').map(Number);
   const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const days = new Date(y, m, 0).getDate();
-  const byDay = new Map<number, EventCard>();
-  events.filter((e) => monthKey(e.starts_at) === month).forEach((e) => { const d = new Date(e.starts_at).getDate(); if (!byDay.has(d)) byDay.set(d, e); });
+  const byDay = new Map<number, EventCard[]>();
+  events.filter((e) => monthKey(e.starts_at) === month).forEach((e) => { const d = new Date(e.starts_at).getDate(); byDay.set(d, [...(byDay.get(d) ?? []), e]); });
   const shift = (n: number) => { const d = new Date(y, m - 1 + n, 1); onMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); };
   const today = new Date();
   return (
-    <div className="overflow-hidden rounded-[1.25rem] border border-line bg-white shadow-sm">
-      <div className="flex items-center bg-gradient-to-r from-ut-red to-ut-red-dark px-3 py-3 text-white">
-        <button type="button" onClick={() => shift(-1)} aria-label="Mes anterior" className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/15"><Icon name="chevronLeft" /></button>
-        <p className="flex-1 text-center font-extrabold first-letter:uppercase">{monthName(month)}</p>
-        <button type="button" onClick={() => shift(1)} aria-label="Mes siguiente" className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/15"><Icon name="chevronRight" /></button>
+    <div className="overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-[0_14px_34px_-20px_rgb(120_20_30/0.5)]">
+      <div className="relative flex items-center overflow-hidden bg-gradient-to-r from-ut-red to-ut-red-dark px-3 py-4 text-white">
+        <span className="absolute -top-8 -right-6 h-24 w-24 rounded-full bg-white/10" aria-hidden />
+        <button type="button" onClick={() => shift(-1)} aria-label="Mes anterior" className="relative grid h-9 w-9 place-items-center rounded-full hover:bg-white/15"><Icon name="chevronLeft" /></button>
+        <p className="relative flex-1 text-center text-lg font-extrabold first-letter:uppercase">{monthName(month)}</p>
+        <button type="button" onClick={() => shift(1)} aria-label="Mes siguiente" className="relative grid h-9 w-9 place-items-center rounded-full hover:bg-white/15"><Icon name="chevronRight" /></button>
       </div>
       <div className="grid grid-cols-7 gap-1 p-3 text-center text-sm">
         {WEEKDAYS.map((w, i) => <span key={i} className="py-1 text-xs font-bold text-muted">{w}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={`b${i}`} />)}
         {Array.from({ length: days }, (_, i) => i + 1).map((d) => {
-          const ev = byDay.get(d);
+          const evs = byDay.get(d);
           const isToday = d === today.getDate() && m === today.getMonth() + 1 && y === today.getFullYear();
-          return ev ? (
-            <a key={d} href={`#ev-${ev.slug}`} title={ev.title} className="grid aspect-square place-items-center rounded-full bg-ut-red font-bold text-white shadow-md shadow-ut-red/30 hover:bg-ut-red-dark">{d}</a>
-          ) : <span key={d} className={`grid aspect-square place-items-center rounded-full ${isToday ? 'font-bold text-ut-red ring-2 ring-ut-red/40' : 'text-ink/80'}`}>{d}</span>;
+          return evs ? (
+            <a key={d} href={`#ev-${evs[0].slug}`} title={evs.map((e) => e.title).join(' · ')}
+              className={`relative grid aspect-square place-items-center rounded-xl bg-gradient-to-br font-bold text-white shadow-md transition hover:scale-110 ${catStyle(evs[0].category).bar}`}>
+              {d}{evs.length > 1 && <span className="absolute -top-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-white text-[0.6rem] text-ink shadow">{evs.length}</span>}
+            </a>
+          ) : <span key={d} className={`grid aspect-square place-items-center rounded-xl ${isToday ? 'font-bold text-ut-red ring-2 ring-ut-red/40' : 'text-ink/75'}`}>{d}</span>;
         })}
       </div>
-      <p className="flex items-center gap-2 border-t border-line px-4 py-2.5 text-xs text-muted"><span className="h-3 w-3 rounded-full bg-ut-red" /> Día con actividad (tóquelo para verla)</p>
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 border-t border-line px-4 py-3 text-xs text-muted">
+        {[...new Set(events.map((e) => e.category).filter(Boolean))].map((c) => (
+          <li key={c} className="flex items-center gap-1.5 capitalize"><span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-br ${catStyle(c).bar}`} />{c}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -266,75 +322,105 @@ export function Events() {
   const all = useAsync(() => publicGet<Paginated<EventCard>>('events', { when: when === 'past' ? 'past' : undefined }), [when]);
   const categories = [...new Set((all.data?.data ?? []).map((e) => e.category).filter(Boolean))] as string[];
   const events = data?.data ?? [];
-  const months = [...new Set(events.map((e) => monthKey(e.starts_at)))];
-  const calMonth = month ?? months[0] ?? monthKey(new Date().toISOString());
+  const featured = when === 'upcoming' && page === 1 ? events[0] : undefined;
+  const rest = featured ? events.slice(1) : events;
+  const months = [...new Set(rest.map((e) => monthKey(e.starts_at)))];
+  const calMonth = month ?? (events[0] ? monthKey(events[0].starts_at) : monthKey(new Date().toISOString()));
+  const chip = (active: boolean) => `rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${active ? 'bg-white text-ut-red shadow-md' : 'bg-white/12 text-white ring-1 ring-white/30 hover:bg-white/20'}`;
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
-      <nav aria-label="Ruta de navegación" className="mb-3 text-sm text-muted"><ol className="flex gap-1"><li><Link to="/" className="hover:text-ut-red">Inicio</Link></li><li className="before:mx-1 before:content-['/']" aria-current="page">Actividades</li></ol></nav>
-      <header className="flex flex-wrap items-end gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-extrabold text-ut-red md:text-4xl">Actividades</h1>
-          <p className="mt-1 text-muted">Agenda académica, cultural e institucional del IDEAD y sus CAT.</p>
-        </div>
-        <div className="flex rounded-full bg-surface p-1" role="tablist" aria-label="Período">
-          {(['upcoming', 'past'] as const).map((w) => (
-            <button key={w} role="tab" type="button" aria-selected={when === w} onClick={() => { setWhen(w); setPage(1); setMonth(null); setCategory(''); }}
-              className={`rounded-full px-5 py-2 text-sm font-semibold transition ${when === w ? 'bg-ut-red text-white shadow' : 'text-ink hover:text-ut-red'}`}>{w === 'upcoming' ? 'Próximas' : 'Realizadas'}</button>
-          ))}
-        </div>
-      </header>
-      {categories.length > 1 && (
-        <div className="mt-5 flex flex-wrap gap-2" aria-label="Categorías">
-          {['', ...categories].map((c) => (
-            <button key={c || 'todas'} type="button" aria-pressed={category === c} onClick={() => { setCategory(c); setPage(1); setMonth(null); }}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${category === c ? 'bg-ink text-white' : 'border border-line bg-white text-ink hover:border-ut-red/50'}`}>{c || 'Todas'}</button>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-6 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-28 lg:self-start">{events.length > 0 && <MiniCalendar events={events} month={calMonth} onMonth={setMonth} />}</aside>
-        <div>
-          {loading && <Spinner />}
-          {error && <ErrorBox message={error} />}
-          {!loading && events.length === 0 && <Pending text={when === 'upcoming' ? 'No hay actividades programadas por ahora.' : 'No hay actividades realizadas registradas.'} />}
-          <div className="space-y-8">
-            {months.map((mk) => (
-              <section key={mk} aria-labelledby={`m-${mk}`}>
-                <h2 id={`m-${mk}`} className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">{monthName(mk)}</h2>
-                <ul className="space-y-3">
-                  {events.filter((e) => monthKey(e.starts_at) === mk).map((e) => {
-                    const d = new Date(e.starts_at);
-                    return (
-                      <li key={e.slug} id={`ev-${e.slug}`} className="scroll-mt-28">
-                        <Link to={`/actividades/${e.slug}`} className="group flex items-stretch overflow-hidden rounded-[1.25rem] border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-ut-red/40 hover:shadow-lg">
-                          <time dateTime={e.starts_at} className="flex w-24 shrink-0 flex-col items-center justify-center bg-gradient-to-b from-ut-red to-ut-red-dark py-4 text-white">
-                            <span className="text-xs font-semibold uppercase opacity-85">{d.toLocaleDateString('es-CO', { weekday: 'short' }).replace('.', '')}</span>
-                            <span className="text-4xl leading-none font-extrabold">{d.getDate()}</span>
-                            <span className="text-xs font-bold uppercase">{d.toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')}</span>
-                          </time>
-                          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-4">
-                            <div className="flex flex-wrap items-center gap-2">
-                              {e.category && <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${catTone(e.category)}`}>{e.category}</span>}
-                              {e.is_demo && <DemoBadge />}
-                            </div>
-                            <h3 className="text-lg leading-snug font-bold text-ink group-hover:text-ut-red">{e.title}</h3>
-                            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-                              <span className="inline-flex items-center gap-1.5"><Icon name="clock" className="text-ut-red" />{hour(e.starts_at)}{e.ends_at && monthKey(e.ends_at) === mk && e.ends_at.slice(0, 10) === e.starts_at.slice(0, 10) ? ` – ${hour(e.ends_at)}` : e.ends_at ? ` – ${fmtDate(e.ends_at)}` : ''}</span>
-                              {e.location && <span className="inline-flex items-center gap-1.5"><Icon name="pin" className="text-ut-red" />{e.location}</span>}
-                            </p>
-                          </div>
-                          <span className="hidden items-center pr-5 text-2xl text-line transition group-hover:text-ut-red sm:flex"><Icon name="arrowRight" /></span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+    <div>
+      <PageHero title="Actividades" icon="calendar" crumb="Actividades" intro="Agenda académica, cultural, deportiva e institucional del IDEAD y sus CAT."
+        stats={all.data ? [[String(all.data.total), when === 'upcoming' ? 'próximas' : 'realizadas']] : undefined}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="mr-2 flex rounded-full bg-black/15 p-1" role="tablist" aria-label="Período">
+            {(['upcoming', 'past'] as const).map((w) => (
+              <button key={w} role="tab" type="button" aria-selected={when === w} onClick={() => { setWhen(w); setPage(1); setMonth(null); setCategory(''); }}
+                className={`rounded-full px-5 py-1.5 text-sm font-bold transition ${when === w ? 'bg-white text-ut-red shadow' : 'text-white/90 hover:text-white'}`}>{w === 'upcoming' ? 'Próximas' : 'Realizadas'}</button>
             ))}
           </div>
-          {data && <Pager page={data.current_page} last={data.last_page} onPage={(p) => { setPage(p); setMonth(null); }} />}
+          {categories.length > 1 && ['', ...categories].map((c) => (
+            <button key={c || 'todas'} type="button" aria-pressed={category === c} onClick={() => { setCategory(c); setPage(1); setMonth(null); }} className={chip(category === c)}>{c || 'Todas'}</button>
+          ))}
         </div>
+      </PageHero>
+
+      <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
+        {loading && <Spinner />}
+        {error && <ErrorBox message={error} />}
+        {!loading && events.length === 0 && <Pending text={when === 'upcoming' ? 'No hay actividades programadas por ahora.' : 'No hay actividades realizadas registradas.'} />}
+        {events.length > 0 && (
+          <div className="grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <aside className="lg:sticky lg:top-28 lg:self-start"><MiniCalendar events={events} month={calMonth} onMonth={setMonth} /></aside>
+            <div>
+              {featured && (() => {
+                const d = new Date(featured.starts_at); const n = daysUntil(featured.starts_at); const st = catStyle(featured.category);
+                return (
+                  <Link id={`ev-${featured.slug}`} to={`/actividades/${featured.slug}`} className={`group relative mb-10 block scroll-mt-28 overflow-hidden rounded-[1.75rem] bg-gradient-to-br p-6 text-white shadow-[0_24px_48px_-24px_rgb(120_20_30/0.8)] md:p-8 ${st.bar}`}>
+                    <span className="absolute -top-16 -right-10 h-56 w-56 rounded-full border-[26px] border-white/10" aria-hidden />
+                    <Icon name={st.icon} className="absolute right-8 bottom-6 text-[7rem] text-white/10" aria-hidden />
+                    <p className="relative text-xs font-bold tracking-[0.18em] text-white/80 uppercase">Próxima actividad</p>
+                    <div className="relative mt-3 flex flex-wrap items-center gap-6">
+                      <time dateTime={featured.starts_at} className="grid h-28 w-28 shrink-0 place-items-center rounded-3xl bg-white text-center leading-none text-ink shadow-xl">
+                        <span><span className="block text-xs font-bold text-muted uppercase">{d.toLocaleDateString('es-CO', { weekday: 'long' })}</span>
+                          <span className="block text-5xl font-extrabold text-ut-red">{d.getDate()}</span>
+                          <span className="block text-sm font-bold uppercase">{d.toLocaleDateString('es-CO', { month: 'long' })}</span></span>
+                      </time>
+                      <div className="min-w-0 flex-1">
+                        {featured.category && <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold capitalize ring-1 ring-white/30">{featured.category}</span>}
+                        <h2 className="mt-2 text-2xl leading-tight font-extrabold md:text-3xl">{featured.title}</h2>
+                        <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/90">
+                          <span className="inline-flex items-center gap-1.5"><Icon name="clock" />{timeRange(featured)}</span>
+                          {featured.location && <span className="inline-flex items-center gap-1.5"><Icon name="pin" />{featured.location}</span>}
+                        </p>
+                      </div>
+                      <div className="rounded-2xl bg-white/15 px-5 py-3 text-center ring-1 ring-white/25 backdrop-blur">
+                        <span className="block text-3xl leading-none font-extrabold">{n <= 0 ? '¡Hoy!' : n}</span>
+                        {n > 0 && <span className="text-xs text-white/85">{n === 1 ? 'día' : 'días'} para el evento</span>}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })()}
+              <div className="space-y-10">
+                {months.map((mk) => (
+                  <section key={mk} aria-labelledby={`m-${mk}`}>
+                    <h2 id={`m-${mk}`} className="mb-4 flex items-center gap-3 text-lg font-extrabold text-ink first-letter:uppercase">
+                      <span className="grid h-9 w-9 place-items-center rounded-xl bg-ut-red-50 text-ut-red"><Icon name="calendar" /></span>{monthName(mk)}
+                      <span className="h-px flex-1 bg-line" aria-hidden />
+                    </h2>
+                    <ol className="relative space-y-4 border-l-2 border-dashed border-ut-red/25 pl-6 sm:ml-4">
+                      {rest.filter((e) => monthKey(e.starts_at) === mk).map((e) => {
+                        const d = new Date(e.starts_at); const st = catStyle(e.category);
+                        return (
+                          <li key={e.slug} id={`ev-${e.slug}`} className="relative scroll-mt-28">
+                            <span className={`absolute top-6 -left-[2.05rem] h-4 w-4 rounded-full bg-gradient-to-br ring-4 ring-white ${st.bar}`} aria-hidden />
+                            <Link to={`/actividades/${e.slug}`} className="group flex items-stretch overflow-hidden rounded-[1.25rem] border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl">
+                              <time dateTime={e.starts_at} className={`flex w-24 shrink-0 flex-col items-center justify-center bg-gradient-to-b py-4 text-white ${st.bar}`}>
+                                <span className="text-xs font-semibold uppercase opacity-85">{d.toLocaleDateString('es-CO', { weekday: 'short' }).replace('.', '')}</span>
+                                <span className="text-4xl leading-none font-extrabold">{d.getDate()}</span>
+                                <span className="text-xs font-bold uppercase">{d.toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')}</span>
+                              </time>
+                              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-4">
+                                {e.category && <span className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${st.chip}`}>{e.category}</span>}
+                                <h3 className="text-lg leading-snug font-bold text-ink group-hover:text-ut-red">{e.title}</h3>
+                                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                                  <span className="inline-flex items-center gap-1.5"><Icon name="clock" className="text-ut-red" />{timeRange(e)}</span>
+                                  {e.location && <span className="inline-flex items-center gap-1.5"><Icon name="pin" className="text-ut-red" />{e.location}</span>}
+                                </p>
+                              </div>
+                              <span className="hidden items-center pr-5 text-2xl text-line transition group-hover:translate-x-1 group-hover:text-ut-red sm:flex"><Icon name="arrowRight" /></span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </section>
+                ))}
+              </div>
+              {data && <Pager page={data.current_page} last={data.last_page} onPage={(p) => { setPage(p); setMonth(null); }} />}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -418,49 +504,70 @@ export function Multimedia() {
 
 // ------------------------------------------------------------------ Proyectos
 
+const LINE_STYLE: Record<string, { bar: string; icon: string }> = {
+  infraestructura: { bar: 'from-ut-red to-ut-red-dark', icon: 'building' }, equipos: { bar: 'from-[#2869b2] to-[#1d4f88]', icon: 'settings' },
+  tecnologia: { bar: 'from-[#20a99c] to-[#13786f]', icon: 'globe' }, academia: { bar: 'from-[#8a5cc8] to-[#5b3a8c]', icon: 'graduation' },
+  bienestar: { bar: 'from-[#e0a019] to-[#a8740a]', icon: 'heart' }, investigacion: { bar: 'from-[#2869b2] to-[#1d4f88]', icon: 'flask' },
+};
+const lineStyle = (l?: string | null) => LINE_STYLE[l ?? ''] ?? { bar: 'from-ut-red to-ut-red-dark', icon: 'project' };
+const STATUS_ORDER = ['radicado', 'aprobado', 'en_ejecucion', 'finalizado', 'suspendido'];
+
 export function Projects() {
   useDocumentTitle('Proyectos');
   const [status, setStatus] = useState('');
-  const [line, setLine] = useState('');
-  const { data, error, loading } = useAsync(() => publicGet<Any[]>('projects', { status, investment_line: line }), [status, line]);
-  const counts = (data ?? []).reduce<Record<string, number>>((m, p) => ((m[p.status] = (m[p.status] ?? 0) + 1), m), {});
+  const { data, error, loading } = useAsync(() => publicGet<Any[]>('projects', {}), []);
+  const all = data ?? [];
+  const list = all.filter((p) => !status || p.status === status);
+  const counts = all.reduce<Record<string, number>>((m, p) => ((m[p.status] = (m[p.status] ?? 0) + 1), m), {});
   return (
-    <PageShell title="Proyectos de inversión y gestión" intro="Estado, financiación, avance y cobertura territorial de los proyectos del IDEAD.">
-      <div className="mb-6 flex flex-wrap gap-3">
-        <label className="flex flex-col text-xs font-bold text-muted uppercase">Estado
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 rounded-lg border border-line px-2 py-2 text-sm text-ink normal-case">
-            <option value="">Todos</option>{['radicado', 'aprobado', 'en_ejecucion', 'finalizado', 'suspendido'].map((s) => <option key={s} value={s}>{label(s)}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-col text-xs font-bold text-muted uppercase">Línea de inversión
-          <select value={line} onChange={(e) => setLine(e.target.value)} className="mt-1 rounded-lg border border-line px-2 py-2 text-sm text-ink normal-case">
-            <option value="">Todas</option>{['infraestructura', 'equipos', 'tecnologia', 'academia', 'bienestar', 'investigacion', 'otra'].map((s) => <option key={s} value={s}>{label(s)}</option>)}
-          </select>
-        </label>
-        <Link to="/estadisticas/proyectos" className="ml-auto self-end font-semibold text-ut-red hover:underline">Indicadores de gestión →</Link>
-      </div>
-      {loading && <Spinner />}
-      {error && <ErrorBox message={error} />}
-      {data && data.length === 0 && <Pending text="No hay proyectos publicados con estos filtros." />}
-      {data && data.length > 0 && (
-        <>
-          <ul className="mb-6 flex flex-wrap gap-3">{Object.entries(counts).map(([s, n]) => <li key={s} className="rounded-xl border border-line px-4 py-2"><span className="text-2xl font-extrabold text-ut-red">{n}</span> <span className="text-sm">{label(s)}</span></li>)}</ul>
-          <ul className="grid gap-5 md:grid-cols-2">
-            {data.map((p) => (
+    <div>
+      <PageHero title="Proyectos" icon="project" crumb="Proyectos" intro="Proyectos de inversión y gestión del IDEAD: qué se hace, dónde, cuánto se invierte y cómo avanza."
+        stats={data ? [[String(all.length), 'proyectos'], [String(counts.en_ejecucion ?? 0), 'en ejecución']] : undefined}>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setStatus('')} aria-pressed={!status} className={heroChip(!status)}>Todos</button>
+          {STATUS_ORDER.filter((s) => counts[s]).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} aria-pressed={status === s} className={heroChip(status === s)}>{label(s)} · {counts[s]}</button>)}
+        </div>
+      </PageHero>
+      <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
+        {loading && <Spinner />}
+        {error && <ErrorBox message={error} />}
+        {!loading && list.length === 0 && <Pending text="No hay proyectos publicados con estos filtros." />}
+        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((p) => {
+            const st = lineStyle(p.investment_line); const pct = Math.max(0, Math.min(100, Number(p.progress_pct ?? 0)));
+            return (
               <li key={p.slug}>
-                <Link to={`/proyectos/${p.slug}`} className="block h-full rounded-2xl border border-line bg-white p-5 hover:shadow-lg">
-                  <div className="flex flex-wrap items-center gap-2"><Badge tone={PROJECT_STATUS_TONE[p.status]}>{label(p.status)}</Badge><Badge>{label(p.investment_line)}</Badge>{p.is_demo && <DemoBadge />}</div>
-                  <h2 className="mt-2 text-lg font-bold text-ink">{p.name}</h2>
-                  <p className="text-sm text-muted">{p.location}</p>
-                  <div className="mt-3"><ProgressBars data={[{ label: 'Avance', value: p.progress_pct }]} /></div>
-                  <p className="mt-2 text-sm">Inversión aprobada: <strong>{fmtCurrency(p.approved_amount)}</strong> · Ejecutado: <strong>{fmtCurrency(p.executed_amount)}</strong></p>
+                <Link to={`/proyectos/${p.slug}`} className={cardCls}>
+                  <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${st.bar}`}>
+                    <span className="absolute -top-10 -right-8 h-36 w-36 rounded-full border-[18px] border-white/15" aria-hidden />
+                    <Icon name={st.icon} className="absolute right-5 bottom-3 text-7xl text-white/25 transition group-hover:scale-110" />
+                    <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                      <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink shadow">{label(p.status)}</span>
+                      <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-bold text-white ring-1 ring-white/30">{label(p.investment_line)}</span>
+                    </div>
+                    <div className="absolute bottom-3 left-4 grid h-14 w-14 place-items-center rounded-full shadow-lg" style={{ background: `conic-gradient(#ffffff ${pct * 3.6}deg, rgb(255 255 255 / 0.25) 0)` }} role="img" aria-label={`Avance ${pct} %`}>
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-xs font-extrabold text-ink">{pct}%</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="text-[1.1rem] leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name}</h2>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Icon name="pin" className="shrink-0 text-ut-red" />{p.location}</p>
+                    <ul className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                      <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">Inversión</span><span className="font-bold text-ink">{fmtCurrency(p.approved_amount)}</span></li>
+                      <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">Beneficiarios</span><span className="font-bold text-ink">{p.beneficiaries_count ? fmtNumber(p.beneficiaries_count, 0) : 'Por confirmar'}</span></li>
+                    </ul>
+                    <p className="mt-auto flex items-center justify-between pt-5 text-sm">
+                      <span className="text-muted">{p.end_date ? `Hasta ${fmtDate(p.end_date)}` : ''}</span>
+                      <span className="inline-flex items-center gap-1 font-bold text-ut-red">Ver proyecto <Icon name="arrowRight" className="transition group-hover:translate-x-1" /></span>
+                    </p>
+                  </div>
                 </Link>
               </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </PageShell>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }
 

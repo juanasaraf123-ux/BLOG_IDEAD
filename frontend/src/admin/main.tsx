@@ -26,10 +26,7 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
     { to: '/informes', label: 'Reportes', icon: 'download', perms: ['reports.internal.export', 'petty_cash.view'] },
   ] },
   { section: 'Gestión académica', entries: [
-    { group: 'Gestión de CAT', icon: 'building', items: [
-      { to: '/h/cat', label: 'Fichas de los CAT', icon: 'building', perms: ['cats.edit', 'entities.publish', 'programs.edit'] },
-      { to: '/r/convenios', label: 'Convenios', icon: 'hands', perms: ['agreements.view', 'agreements.manage'] },
-    ] },
+    { to: '/h/cat', label: 'Gestión de CAT', icon: 'building', perms: ['cats.edit', 'entities.publish', 'programs.edit'] },
     { to: '/r/programas', label: 'Programas', icon: 'graduation', perms: ['programs.edit', 'entities.publish'] },
     { to: '/r/actividades', label: 'Actividades', icon: 'calendar', perms: ['content.create', 'content.publish'] },
     { to: '/h/proyectos', label: 'Proyectos', icon: 'project', perms: ['projects.edit', 'entities.publish'] },
@@ -40,16 +37,10 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
     { group: 'Contenidos del portal', icon: 'globe', items: [
       { to: '/h/inicio-portal', label: 'Inicio y Equipo IDEAD', icon: 'home', perms: ['content.site'] },
       { to: '/r/paginas', label: 'Páginas', icon: 'file', perms: ['content.create', 'content.publish'] },
-      { to: '/h/publicaciones', label: 'Publicaciones y listados', icon: 'book', perms: ['lists.edit', 'entities.publish'] },
     ] },
   ] },
   { section: 'Información', entries: [
-    { group: 'Indicadores y datos', icon: 'chart', items: [
-      { to: '/indicadores', label: 'Indicadores', icon: 'chart', perms: ['indicators.view_internal', 'indicators.submit', 'indicators.catalog.manage', 'indicators.review'] },
-      { to: '/cargas', label: 'Cargas de indicadores', icon: 'upload', perms: ['indicators.submit', 'indicators.review', 'indicators.publish'] },
-      { to: '/bases', label: 'Bases de datos', icon: 'table', perms: ['records.view', 'records.import'] },
-      { to: '/r/solicitudes', label: 'Solicitudes a oficinas', icon: 'mail', perms: ['indicators.review', 'indicators.submit'] },
-    ] },
+    { to: '/bases', label: 'Bases de datos', icon: 'table', perms: ['records.view', 'records.import'] },
     { group: 'Documentos y caja menor', icon: 'file', items: [
       { to: '/documentos', label: 'Documentos', icon: 'file', perms: ['documents.view.internal', 'documents.view.restricted', 'documents.view.financial', 'documents.upload'] },
       { to: '/h/caja-menor', label: 'Caja menor', icon: 'money', perms: ['petty_cash.view'] },
@@ -60,7 +51,6 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
       { to: '/configuracion', label: 'Configuración general', icon: 'settings', perms: ['settings.manage'] },
       { to: '/usuarios', label: 'Usuarios', icon: 'user', perms: ['users.view', 'users.manage'] },
       { to: '/roles', label: 'Roles y permisos', icon: 'shield', perms: ['roles.manage', 'users.view'] },
-      { to: '/auditoria', label: 'Auditoría', icon: 'history', perms: ['audit.view'] },
       { to: '/h/referencias', label: 'Dependencias y listas', icon: 'filter', perms: ['catalogs.manage'] },
     ] },
   ] },
@@ -136,7 +126,7 @@ function Shell({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const isOpen = (e: Entry) => 'group' in e && (expanded[e.group] ?? groupActive(e));
   useEffect(() => setOpen(false), [pathname]);
-  const pendingItems = Object.entries(pending).filter(([, v]) => v > 0);
+  const pendingItems = Object.entries(pending).filter(([k, v]) => v > 0 && k === 'contenidos_en_revision');
   const pendingTotal = pendingItems.reduce((a, [, v]) => a + v, 0);
   const initials = (me?.user.name ?? '?').replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const role = me?.user.roles.map((r) => r.name).join(' · ') || 'Sin rol asignado';

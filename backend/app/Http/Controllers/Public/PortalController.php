@@ -475,7 +475,7 @@ class PortalController extends Controller
     {
         return [
             'slug' => $n->slug, 'title' => $n->title, 'summary' => $n->summary, 'date' => $n->publish_at?->toIso8601String(),
-            'category' => $n->category?->name, 'image_url' => $n->cover?->url, 'cat' => $n->cat?->name, 'is_demo' => $n->is_demo,
+            'category' => $n->category?->name, 'image_url' => $n->cover?->url, 'images' => $n->imageUrls(), 'cat' => $n->cat?->name, 'is_demo' => $n->is_demo,
         ];
     }
 

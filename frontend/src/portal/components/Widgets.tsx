@@ -93,8 +93,7 @@ export function CatsWidget({ mode }: { mode: 'map' | 'table' | 'facilities' | 't
           cats.forEach((c) => (byDept[c.department_code] = (byDept[c.department_code] ?? 0) + 1));
           return (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_1fr]">
-              <ColombiaMap title="CAT por departamento" values={byDept} formatValue={(v) => `${v} CAT`} className="max-w-sm"
-                points={cats.filter((c) => c.latitude !== null).map((c) => ({ id: c.slug, lat: c.latitude!, lng: c.longitude!, label: c.name }))} />
+              <ColombiaMap title="CAT por departamento" values={byDept} formatValue={(v) => (v === 1 ? "1 CAT disponible" : `${v} CAT disponibles`)} emptyLabel="No hay CAT disponibles" className="max-w-sm"/>
               <DataTable rows={cats} caption="CAT por municipio y departamento" csvName="cat" columns={[
                 { key: 'name', label: 'CAT', render: (r) => <Link to={`/cat/${r.slug}`} className="font-semibold text-ut-red hover:underline">{r.name}</Link> },
                 { key: 'municipality', label: 'Municipio' }, { key: 'department', label: 'Departamento' }, { key: 'status', label: 'Estado', value: (r) => label(r.status) },

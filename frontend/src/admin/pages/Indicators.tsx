@@ -93,7 +93,7 @@ export function IndicatorDetail() {
         <p className="mb-3 text-sm text-muted">Vista interna (incluye datos aprobados no publicados): {p.row_count} valores; último total {p.kpi ? `${fmtValue(p.kpi.value, data.value_type)} (${p.kpi.period})` : '—'}.</p>
         <table className="admin-table w-full text-sm"><thead className="text-xs text-muted uppercase"><tr><th className="py-1 text-left">Carga</th><th className="text-left">Estado</th><th className="text-left">Datos</th><th className="text-left">Registró</th><th className="text-left">Publicado</th><th /></tr></thead>
           <tbody className="divide-y divide-line">{subs.data?.data.map((s) => (
-            <tr key={s.id}><td className="py-1.5">#{s.id} {s.title}{s.is_demo && <Badge tone="amber">Demo</Badge>}</td><td><StatusBadge s={s.status} /></td><td>{s.values_count}</td><td>{s.creator?.name}</td><td>{fmtDateTime(s.published_at)}</td>
+            <tr key={s.id}><td className="py-1.5">#{s.id} {s.title}</td><td><StatusBadge s={s.status} /></td><td>{s.values_count}</td><td>{s.creator?.name}</td><td>{fmtDateTime(s.published_at)}</td>
               <td className="text-right"><Link to={`/cargas/${s.id}`} className="font-semibold text-ut-red hover:underline">Abrir</Link>{s.status === 'publicado' && can('indicators.submit') && <button onClick={() => newSub(s.id)} className="ml-3 text-sm text-ut-red hover:underline">Corregir</button>}</td></tr>
           ))}</tbody>
         </table>
@@ -154,7 +154,7 @@ export function SubmissionDetail() {
     <div className="space-y-5">
       <div>
         <Link to={`/indicadores/${ind.id}`} className="text-sm text-ut-red hover:underline">← {ind.code} {ind.name}</Link>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-ut-red">Carga n.º {s.id} <StatusBadge s={s.status} />{s.is_demo && <Badge tone="amber">Demo</Badge>}</h1>
+        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-ut-red">Carga n.º {s.id} <StatusBadge s={s.status} /></h1>
         <p className="text-sm text-muted">Registró: {s.creator?.name} · Envió: {s.submitter?.name ?? '—'} ({fmtDateTime(s.submitted_at)}) · Aprobó: {s.approver?.name ?? '—'} ({fmtDateTime(s.approved_at)}) · Publicó: {s.publisher?.name ?? '—'} ({fmtDateTime(s.published_at)})</p>
         {s.supersedes_id && <p className="text-sm text-amber-800">Corrige y reemplazará a la carga n.º {s.supersedes_id} al publicarse.</p>}
       </div>
@@ -247,7 +247,7 @@ export function SubmissionList() {
         <table className="admin-table w-full text-left text-sm">
           <thead className="text-[0.7rem] uppercase"><tr><th className="px-3 py-2">Carga</th><th className="px-3 py-2">Indicador</th><th className="px-3 py-2">Estado</th><th className="px-3 py-2">Datos</th><th className="px-3 py-2">Registró</th><th className="px-3 py-2">Actualizado</th><th /></tr></thead>
           <tbody className="divide-y divide-line">{data?.data.map((s: Row) => (
-            <tr key={s.id}><td className="px-3 py-2">#{s.id}{s.is_demo && <Badge tone="amber">Demo</Badge>}</td><td className="px-3 py-2">{s.indicator?.code} {s.indicator?.name}</td><td className="px-3 py-2"><StatusBadge s={s.status} /></td><td className="px-3 py-2">{s.values_count}</td><td className="px-3 py-2">{s.creator?.name}</td><td className="px-3 py-2">{fmtDateTime(s.updated_at)}</td><td className="px-3 py-2 text-right"><Link to={`/cargas/${s.id}`} className="font-semibold text-ut-red hover:underline">Abrir</Link></td></tr>
+            <tr key={s.id}><td className="px-3 py-2">#{s.id}</td><td className="px-3 py-2">{s.indicator?.code} {s.indicator?.name}</td><td className="px-3 py-2"><StatusBadge s={s.status} /></td><td className="px-3 py-2">{s.values_count}</td><td className="px-3 py-2">{s.creator?.name}</td><td className="px-3 py-2">{fmtDateTime(s.updated_at)}</td><td className="px-3 py-2 text-right"><Link to={`/cargas/${s.id}`} className="font-semibold text-ut-red hover:underline">Abrir</Link></td></tr>
           ))}</tbody>
         </table>
       </div>

@@ -69,7 +69,7 @@ class DemoDataSeeder extends Seeder
             $this->lists();
             $this->documents($users);
         });
-        $this->command?->info('Datos de demostración creados. Contraseña de los usuarios demo: variable DEMO_PASSWORD.');
+        $this->command?->info('Datos de ejemplo creados. Contraseña de los usuarios demo: variable DEMO_PASSWORD.');
     }
 
     private function users(): array
@@ -77,12 +77,12 @@ class DemoDataSeeder extends Seeder
         $password = env('DEMO_PASSWORD', 'Demo-IDEAD-2026!');
         $deps = Dependency::pluck('id', 'code');
         $defs = [
-            'director' => ['Director (demo)', 'director@demo.idead.local', ['DIRECCION']],
-            'administracion_documental' => ['Gestión documental (demo)', 'documental@demo.idead.local', ['GESTION_DOC']],
-            'caja_menor' => ['Caja menor (demo)', 'cajamenor@demo.idead.local', ['CAJA_MENOR']],
-            'comunicaciones' => ['Comunicaciones (demo)', 'comunicaciones@demo.idead.local', ['COMUNICACIONES']],
-            'coordinador' => ['Coordinador DARCA/CRIDEAD (demo)', 'coordinador@demo.idead.local', array_keys(\Database\Seeders\BaseCatalogSeeder::DEPENDENCIES)],
-            'admin_tecnico' => ['Administrador técnico (demo)', 'admin@demo.idead.local', []],
+            'director' => ['Director', 'director@demo.idead.local', ['DIRECCION']],
+            'administracion_documental' => ['Gestión documental', 'documental@demo.idead.local', ['GESTION_DOC']],
+            'caja_menor' => ['Caja menor', 'cajamenor@demo.idead.local', ['CAJA_MENOR']],
+            'comunicaciones' => ['Comunicaciones', 'comunicaciones@demo.idead.local', ['COMUNICACIONES']],
+            'coordinador' => ['Coordinador DARCA/CRIDEAD', 'coordinador@demo.idead.local', array_keys(\Database\Seeders\BaseCatalogSeeder::DEPENDENCIES)],
+            'admin_tecnico' => ['Administrador técnico', 'admin@demo.idead.local', []],
         ];
         $out = [];
         foreach ($defs as $role => [$name, $email, $depCodes]) {
@@ -118,32 +118,31 @@ class DemoDataSeeder extends Seeder
         $cats = [
             ['Ibagué', '73001', ['73001', '73268', '73443', '73411'], 2004],
             ['Chaparral', '73168', ['73168', '73555'], 2006], ['Honda', '73349', ['73349', '73443'], 2008], ['Líbano', '73411', ['73411'], 2009],
-            ['Melgar', '73449', ['73449', '25307'], 2010], ['Purificación', '73585', ['73585'], 2011], ['Bogotá', '11001', ['11001', '25290'], 2005],
-            ['Neiva', '41001', ['41001', '41551'], 2012], ['Girardot', '25307', ['25307'], 2014], ['Villavicencio', '50001', ['50001'], 2016],
-            ['Yopal', '85001', ['85001'], 2018], ['Florencia', '18001', ['18001'], 2019],
+            ['Melgar', '73449', ['73449', '25307'], 2010], ['Purificación', '73585', ['73585'], 2011],
+            ['Neiva', '41001', ['41001', '41551'], 2012], ['Girardot', '25307', ['25307'], 2014],
         ];
         $cridead = Dependency::where('code', 'CRIDEAD')->value('id');
         foreach ($cats as $i => [$name, $code, $coverage, $year]) {
             $muni = Municipality::where('code', $code)->first();
             $cat = Cat::updateOrCreate(['slug' => Str::slug('cat-'.$name)], [
-                'name' => 'CAT '.$name, 'municipality_id' => $muni->id, 'address' => 'Dirección pendiente (demo)',
+                'name' => 'CAT '.$name, 'municipality_id' => $muni->id, 'address' => 'Dirección pendiente',
                 'latitude' => $muni->latitude, 'longitude' => $muni->longitude, 'coords_verified' => true,
-                'history' => '<p><strong>Texto de demostración.</strong> Aquí se publicará la breve historia del CAT '.$name.', suministrada por CRIDEAD y la coordinación del centro.</p>',
-                'phone' => 'Pendiente', 'email' => null, 'schedule' => "Lunes a viernes: 8:00 a. m. – 12:00 m. y 2:00 p. m. – 6:00 p. m.\nSábados: 7:00 a. m. – 5:00 p. m. (demo)",
-                'manager_name' => 'Coordinación CAT '.$name.' (demo)', 'manager_public' => false, 'opened_on' => "$year-02-01",
-                'status' => $i === 11 ? 'reactivado' : 'activo', 'publication_status' => 'publicado', 'dependency_id' => $cridead, 'is_demo' => true,
+                'history' => '<p><strong>Texto de ejemplo.</strong> Aquí se publicará la breve historia del CAT '.$name.', suministrada por CRIDEAD y la coordinación del centro.</p>',
+                'phone' => 'Pendiente', 'email' => null, 'schedule' => "Lunes a viernes: 8:00 a. m. – 12:00 m. y 2:00 p. m. – 6:00 p. m.\nSábados: 7:00 a. m. – 5:00 p. m.",
+                'manager_name' => 'Coordinación CAT '.$name.'', 'manager_public' => false, 'opened_on' => "$year-02-01",
+                'status' => 'activo', 'publication_status' => 'publicado', 'dependency_id' => $cridead, 'is_demo' => true,
             ]);
             $cat->coverage()->sync(collect($coverage)->map(fn ($c) => $m[$c]));
             $cat->sites()->delete();
-            $cat->sites()->create(['name' => 'Sede principal '.$name, 'ownership' => ['publica', 'privada', 'propia'][$i % 3], 'address' => 'Pendiente (demo)']);
+            $cat->sites()->create(['name' => 'Sede principal '.$name, 'ownership' => ['publica', 'privada', 'propia'][$i % 3], 'address' => 'Pendiente']);
             $cat->facilities()->delete();
             foreach (['aula' => 6, 'sala_computo' => 1, 'biblioteca' => 1, 'auditorio' => 1, 'laboratorio' => 1] as $type => $base) {
                 $cat->facilities()->create(['facility_type' => $type, 'quantity' => $base + mt_rand(0, 4), 'capacity' => mt_rand(20, 40)]);
             }
             $cat->events()->delete();
-            $cat->events()->create(['event_type' => 'apertura', 'event_date' => "$year-02-01", 'description' => 'Inicio de actividades académicas (demo)']);
+            $cat->events()->create(['event_type' => 'apertura', 'event_date' => "$year-02-01", 'description' => 'Inicio de actividades académicas']);
             if ($i === 11) {
-                $cat->events()->create(['event_type' => 'reactivacion', 'event_date' => '2025-08-01', 'description' => 'Reactivación de la oferta (demo)']);
+                $cat->events()->create(['event_type' => 'reactivacion', 'event_date' => '2025-08-01', 'description' => 'Reactivación de la oferta']);
             }
             $this->cats[] = $cat;
         }
@@ -166,7 +165,7 @@ class DemoDataSeeder extends Seeder
         foreach ($defs as $i => [$name, $level, $area, $sem]) {
             $p = Program::updateOrCreate(['slug' => Str::slug($name)], [
                 'name' => $name, 'level_id' => $lv[$level], 'area_id' => $ar[$area], 'modality' => 'distancia', 'duration_semesters' => $sem,
-                'credits' => $sem * 16, 'description' => '<p>Descripción de demostración del programa. El perfil, plan de estudios y requisitos oficiales serán suministrados por la dirección del programa.</p>',
+                'credits' => $sem * 16, 'description' => '<p>Descripción de ejemplo del programa. El perfil, plan de estudios y requisitos oficiales serán suministrados por la dirección del programa.</p>',
                 'qualified_registry_until' => now()->addYears(1 + $i % 6)->startOfYear()->toDateString(), 'accreditation_until' => $i % 5 === 0 ? now()->addYears(3)->toDateString() : null,
                 'status' => $i === 11 ? 'en_cierre' : 'activo', 'publication_status' => 'publicado', 'is_demo' => true,
             ]);
@@ -178,7 +177,7 @@ class DemoDataSeeder extends Seeder
                 foreach ($this->programs as $pi => $p) {
                     if (($ci + $pi) % 3 === 0 || ($ci === 0 && $pi < 12)) {
                         ProgramOffering::updateOrCreate(['program_id' => $p->id, 'cat_id' => $cat->id, 'period_id' => $period->id], [
-                            'admits_new' => ($ci + $pi + $period->term) % 4 !== 0, 'approved_quota' => 20 + 5 * (($ci + $pi) % 6), 'act_reference' => 'Acuerdo de demostración', 'is_demo' => true,
+                            'admits_new' => ($ci + $pi + $period->term) % 4 !== 0, 'approved_quota' => 20 + 5 * (($ci + $pi) % 6), 'act_reference' => 'Acuerdo de ejemplo', 'is_demo' => true,
                         ]);
                     }
                 }
@@ -186,7 +185,7 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** Genera lotes publicados (demo) con totales y desagregaciones coherentes para cada indicador numérico. */
+    /** Genera lotes publicados con totales y desagregaciones coherentes para cada indicador numérico. */
     private function indicatorValues(array $users): void
     {
         $coord = $users['coordinador'];
@@ -222,7 +221,7 @@ class DemoDataSeeder extends Seeder
             }
             $periods = $ind->periodicity === 'semestral' ? $semesters : $years;
             $sub = DataSubmission::create([
-                'indicator_id' => $ind->id, 'title' => 'Carga de demostración', 'status' => 'borrador', 'created_by' => $coord->id,
+                'indicator_id' => $ind->id, 'title' => 'Carga de ejemplo', 'status' => 'borrador', 'created_by' => $coord->id,
                 'source_note' => 'DATOS DE DEMOSTRACIÓN generados automáticamente — no son cifras oficiales.', 'is_demo' => true,
             ]);
             $rows = [];
@@ -348,16 +347,20 @@ class DemoDataSeeder extends Seeder
         $cats = NewsCategory::pluck('id', 'slug');
         $news = [
             ['Congresos internacionales de Turismo y de Contaduría 2026', 'institucional', 'El IDEAD y la Universidad del Tolima realizaron el IV Congreso Internacional de Turismo y el II Congreso Internacional de Administración Financiera y Contaduría Pública.', -38, $banner->id, true],
-            ['IDEAD fortalece su presencia en los territorios', 'territorio', 'Texto de demostración sobre el fortalecimiento de la red de Centros de Atención Tutorial.', -5, null, true],
-            ['Abiertas las inscripciones para el próximo período académico', 'academica', 'Texto de demostración: fechas, requisitos y programas con cupos para estudiantes nuevos.', -9, null, false],
-            ['Semilleros de investigación presentan sus avances', 'investigacion', 'Texto de demostración sobre el encuentro de semilleros de investigación del IDEAD.', -15, null, false],
-            ['Jornada de bienestar en los CAT', 'bienestar', 'Texto de demostración sobre actividades de orientación, deporte y cultura de TUIDEAD.', -21, null, false],
-            ['Encuentro de graduados IDEAD', 'eventos', 'Texto de demostración sobre el encuentro anual de graduados.', -30, null, false],
+            ['IDEAD fortalece su presencia en los territorios', 'territorio', 'Texto de ejemplo sobre el fortalecimiento de la red de Centros de Atención Tutorial.', -5, null, true],
+            ['Abiertas las inscripciones para el próximo período académico', 'academica', 'Texto de ejemplo: fechas, requisitos y programas con cupos para estudiantes nuevos.', -9, null, false],
+            ['Semilleros de investigación presentan sus avances', 'investigacion', 'Texto de ejemplo sobre el encuentro de semilleros de investigación del IDEAD.', -15, null, false],
+            ['Jornada de bienestar en los CAT', 'bienestar', 'Texto de ejemplo sobre actividades de orientación, deporte y cultura de TUIDEAD.', -21, null, false],
+            ['Encuentro de graduados IDEAD', 'eventos', 'Texto de ejemplo sobre el encuentro anual de graduados.', -30, null, false],
         ];
+        // Fotos reales del IDEAD (idead.ut.edu.co) para el carrusel de ejemplo de las noticias.
+        $photos = collect([1, 2, 3])->map(fn ($k) => $this->storeDemoFile(database_path("data/demo/foto-idead-$k.jpg"), 'public', "foto-idead-$k.jpg", 'image/jpeg')->id)->all();
         foreach ($news as $i => [$title, $cat, $summary, $days, $cover, $featured]) {
+            $cover ??= $photos[$i % 3];
+            $gallery = array_values(array_filter($photos, fn ($id) => $id !== $cover));
             News::updateOrCreate(['slug' => Str::slug($title === $news[0][0] ? 'congresos-internacionales-turismo-y-contaduria-2026' : $title)], [
-                'title' => $title, 'summary' => $summary, 'body' => '<p><strong>Contenido de demostración.</strong> '.$summary.'</p><p>El equipo de Comunicaciones reemplazará este texto desde el panel de administración.</p>',
-                'category_id' => $cats[$cat], 'cover_file_id' => $cover, 'cat_id' => $i === 1 ? $this->cats[0]->id : null, 'is_featured' => $featured,
+                'title' => $title, 'summary' => $summary, 'body' => '<p><strong>Contenido de ejemplo.</strong> '.$summary.'</p><p>El equipo de Comunicaciones reemplazará este texto desde el panel de administración.</p>',
+                'category_id' => $cats[$cat], 'cover_file_id' => $cover, 'gallery' => $gallery, 'cat_id' => $i === 1 ? $this->cats[0]->id : null, 'is_featured' => $featured,
                 'status' => 'publicado', 'publish_at' => now()->addDays($days), 'author_id' => $com->id, 'approved_by' => $dir->id, 'is_demo' => true,
             ]);
         }
@@ -371,7 +374,7 @@ class DemoDataSeeder extends Seeder
         ];
         foreach ($events as $i => [$title, $cat, $days]) {
             Event::updateOrCreate(['slug' => Str::slug($title)], [
-                'title' => $title, 'summary' => 'Actividad de demostración. Lugar, hora y requisitos serán publicados por Comunicaciones.', 'category' => $cat,
+                'title' => $title, 'summary' => 'Actividad de ejemplo. Lugar, hora y requisitos serán publicados por Comunicaciones.', 'category' => $cat,
                 'starts_at' => now()->addDays($days)->setTime(8 + $i, 0), 'ends_at' => now()->addDays($days)->setTime(12 + $i, 0),
                 'location' => $this->cats[$i % count($this->cats)]->name, 'cat_id' => $this->cats[$i % count($this->cats)]->id,
                 'status' => 'publicado', 'publish_at' => now()->subDay(), 'author_id' => $com->id, 'approved_by' => $dir->id, 'is_demo' => true,
@@ -383,7 +386,7 @@ class DemoDataSeeder extends Seeder
             'cover_file_id' => $banner->id, 'status' => 'publicado', 'publish_at' => '2026-09-01 00:00:00', 'author_id' => $com->id, 'approved_by' => $dir->id, 'is_demo' => true,
         ]);
         \App\Models\MediaItem::updateOrCreate(['title' => 'Pieza gráfica de los congresos 2026'], [
-            'type' => 'foto', 'file_id' => $banner->id, 'album' => 'Eventos 2026', 'image_authorized' => true, 'description' => 'Pieza gráfica tomada del boceto (demo).',
+            'type' => 'foto', 'file_id' => $banner->id, 'album' => 'Eventos 2026', 'image_authorized' => true, 'description' => 'Pieza gráfica tomada del boceto.',
             'status' => 'publicado', 'publish_at' => now()->subDays(30), 'author_id' => $com->id, 'approved_by' => $dir->id, 'is_demo' => true,
         ]);
     }
@@ -394,17 +397,17 @@ class DemoDataSeeder extends Seeder
             ['Adecuación de aulas y conectividad en CAT', 'infraestructura', 'en_ejecucion', 1800000000, 0.62, [0, 1, 2]],
             ['Dotación de salas de cómputo', 'equipos', 'finalizado', 950000000, 1.0, [3, 4, 5]],
             ['Fortalecimiento de plataformas digitales de aprendizaje', 'tecnologia', 'en_ejecucion', 1200000000, 0.45, []],
-            ['Programa de bienestar y permanencia en territorios', 'bienestar', 'aprobado', 600000000, 0.1, [6, 7, 8]],
+            ['Programa de bienestar y permanencia en territorios', 'bienestar', 'aprobado', 600000000, 0.1, [5, 6, 7]],
             ['Renovación curricular de programas a distancia', 'academia', 'radicado', 400000000, 0.0, []],
         ];
         $crid = Dependency::where('code', 'CRIDEAD')->value('id');
         foreach ($defs as $i => [$name, $line, $status, $amount, $pct, $catIdx]) {
             $p = Project::updateOrCreate(['slug' => Str::slug($name)], [
-                'code' => 'DEMO-'.(100 + $i), 'name' => $name, 'objective' => 'Objetivo de demostración del proyecto «'.$name.'».',
-                'description' => '<p>Descripción de demostración. La ficha oficial será diligenciada por CRIDEAD / PRIDEAD.</p>', 'investment_line' => $line, 'status' => $status,
+                'code' => 'PRY-'.(100 + $i), 'name' => $name, 'objective' => 'Objetivo de ejemplo del proyecto «'.$name.'».',
+                'description' => '<p>Descripción de ejemplo. La ficha oficial será diligenciada por CRIDEAD / PRIDEAD.</p>', 'investment_line' => $line, 'status' => $status,
                 'location' => $catIdx ? implode(', ', array_map(fn ($c) => $this->cats[$c]->name, $catIdx)) : 'Todos los CAT', 'approved_amount' => $amount,
                 'executed_amount' => round($amount * $pct, -3), 'progress_pct' => $pct * 100, 'beneficiaries_count' => 300 + 150 * $i,
-                'results' => $pct >= 1 ? 'Resultados de demostración: equipos instalados y en uso.' : null,
+                'results' => $pct >= 1 ? 'Resultados de ejemplo: equipos instalados y en uso.' : null,
                 'start_date' => now()->subMonths(10 - $i)->toDateString(), 'end_date' => now()->addMonths(2 + $i)->toDateString(),
                 'dependency_id' => $crid, 'publication_status' => 'publicado', 'is_demo' => true,
             ]);
@@ -417,9 +420,9 @@ class DemoDataSeeder extends Seeder
             }
         }
         foreach ([
-            ['DEMO-CV-01', 'Alcaldía municipal (demo)', 'Cooperación para el funcionamiento de un CAT', 'vigente', 150000000, true],
-            ['DEMO-CV-02', 'Gobernación (demo)', 'Apoyo a la conectividad de sedes', 'vigente', 300000000, true],
-            ['DEMO-CV-03', 'Entidad privada (demo)', 'Prácticas y pasantías', 'terminado', null, false],
+            ['DEMO-CV-01', 'Alcaldía municipal', 'Cooperación para el funcionamiento de un CAT', 'vigente', 150000000, true],
+            ['DEMO-CV-02', 'Gobernación', 'Apoyo a la conectividad de sedes', 'vigente', 300000000, true],
+            ['DEMO-CV-03', 'Entidad privada', 'Prácticas y pasantías', 'terminado', null, false],
         ] as [$num, $cp, $obj, $status, $amount, $public]) {
             Agreement::updateOrCreate(['number' => $num], ['counterpart' => $cp, 'object' => $obj, 'status' => $status, 'contributed_amount' => $amount, 'is_public' => $public,
                 'start_date' => now()->subYear()->toDateString(), 'end_date' => now()->addYear()->toDateString(), 'dependency_id' => Dependency::where('code', 'CRIDEAD')->value('id'), 'is_demo' => true]);
@@ -431,20 +434,20 @@ class DemoDataSeeder extends Seeder
         $items = [
             ['plataformas_digitales', 'TuAula', 'Plataforma de aprendizaje mencionada en el Excel de indicadores. Vigencia y enlace oficial pendientes de confirmación por SAIDEAD.', 'Plataforma de aprendizaje', 'vigencia por confirmar'],
             ['plataformas_digitales', 'CloudLabs', 'Laboratorios virtuales mencionados en el Excel de indicadores. Vigencia pendiente de confirmación.', 'Laboratorios virtuales', 'vigencia por confirmar'],
-            ['grupos_investigacion', 'Grupo de investigación en educación a distancia (demo)', 'Nombre y categoría de demostración.', 'Categoría por confirmar', 'vigente'],
-            ['grupos_investigacion', 'Grupo de estudios territoriales (demo)', 'Nombre de demostración.', 'Categoría por confirmar', 'vigente'],
-            ['semilleros', 'Semillero de pedagogía rural (demo)', null, 'Educación', 'vigente'],
-            ['formacion_continua', 'Diplomado en docencia virtual (demo)', 'Oferta de demostración.', 'Diplomado', 'abierto'],
-            ['formacion_continua', 'Curso de Excel financiero (demo)', 'Oferta de demostración.', 'Curso', 'abierto'],
-            ['formacion_continua', 'Seminario de investigación formativa (demo)', 'Oferta de demostración.', 'Seminario', 'finalizado'],
+            ['grupos_investigacion', 'Grupo de investigación en educación a distancia', 'Nombre y categoría de ejemplo.', 'Categoría por confirmar', 'vigente'],
+            ['grupos_investigacion', 'Grupo de estudios territoriales', 'Nombre de ejemplo.', 'Categoría por confirmar', 'vigente'],
+            ['semilleros', 'Semillero de pedagogía rural', null, 'Educación', 'vigente'],
+            ['formacion_continua', 'Diplomado en docencia virtual', 'Oferta de ejemplo.', 'Diplomado', 'abierto'],
+            ['formacion_continua', 'Curso de Excel financiero', 'Oferta de ejemplo.', 'Curso', 'abierto'],
+            ['formacion_continua', 'Seminario de investigación formativa', 'Oferta de ejemplo.', 'Seminario', 'finalizado'],
             ['opciones_grado', 'Catálogo de opciones de grado — Acuerdo 015 de 2008 CDIDEAD', 'Pendiente: las opciones vigentes serán registradas por SAIDEAD según el acuerdo.', 'Acto administrativo', 'pendiente de validación'],
-            ['hitos_oferta', 'Apertura de nuevas cohortes (demo)', 'Hito de demostración de la evolución de la oferta.', 'Nueva cohorte', 'realizado'],
-            ['hitos_oferta', 'Reapertura de programa en CAT (demo)', 'Hito de demostración.', 'Reapertura', 'proyectado'],
-            ['representacion_estudiantil', 'Representación estudiantil ante el Consejo Directivo (demo)', 'Se publica el número de representantes; los nombres solo si el acto es público.', 'CDIDEAD', 'vigente'],
-            ['planes_mejoramiento', 'Plan de mejoramiento institucional (demo)', 'Avance de demostración.', 'Institucional', 'en ejecución'],
-            ['servicios_bienestar', 'Orientación y psicología', 'Línea de servicio de bienestar (descripción de demostración).', 'TUIDEAD', 'vigente'],
-            ['servicios_bienestar', 'Deporte y cultura', 'Línea de servicio de bienestar (descripción de demostración).', 'TUIDEAD', 'vigente'],
-            ['servicios_bienestar', 'CRAI y biblioteca', 'Línea de servicio de bienestar (descripción de demostración).', 'Biblioteca', 'vigente'],
+            ['hitos_oferta', 'Apertura de nuevas cohortes', 'Hito de ejemplo de la evolución de la oferta.', 'Nueva cohorte', 'realizado'],
+            ['hitos_oferta', 'Reapertura de programa en CAT', 'Hito de ejemplo.', 'Reapertura', 'proyectado'],
+            ['representacion_estudiantil', 'Representación estudiantil ante el Consejo Directivo', 'Se publica el número de representantes; los nombres solo si el acto es público.', 'CDIDEAD', 'vigente'],
+            ['planes_mejoramiento', 'Plan de mejoramiento institucional', 'Avance de ejemplo.', 'Institucional', 'en ejecución'],
+            ['servicios_bienestar', 'Orientación y psicología', 'Línea de servicio de bienestar (descripción de ejemplo).', 'TUIDEAD', 'vigente'],
+            ['servicios_bienestar', 'Deporte y cultura', 'Línea de servicio de bienestar (descripción de ejemplo).', 'TUIDEAD', 'vigente'],
+            ['servicios_bienestar', 'CRAI y biblioteca', 'Línea de servicio de bienestar (descripción de ejemplo).', 'Biblioteca', 'vigente'],
         ];
         foreach ($items as $i => [$type, $title, $desc, $cat, $state]) {
             CatalogItem::updateOrCreate(['list_type' => $type, 'title' => $title], ['description' => $desc, 'category' => $cat, 'state' => $state, 'year' => 2026,
@@ -458,20 +461,20 @@ class DemoDataSeeder extends Seeder
         file_put_contents($pdf, self::minimalPdf('DOCUMENTO DE DEMOSTRACION - IDEAD'));
         $cat = DocumentCategory::pluck('id', 'code');
         foreach ([
-            ['Informe de gestión (demo)', 'informe', 'publico', $users['administracion_documental']],
-            ['Contrato de prestación de servicios (demo)', 'contrato', 'restringido', $users['administracion_documental']],
-            ['Factura caja menor (demo)', 'factura', 'financiero', $users['caja_menor']],
+            ['Informe de gestión', 'informe', 'publico', $users['administracion_documental']],
+            ['Contrato de prestación de servicios', 'contrato', 'restringido', $users['administracion_documental']],
+            ['Factura caja menor', 'factura', 'financiero', $users['caja_menor']],
         ] as [$title, $code, $conf, $u]) {
             if (Document::where('title', $title)->exists()) {
                 continue;
             }
             $file = $this->storeDemoFile($pdf, 'local', Str::slug($title).'.pdf', 'application/pdf');
-            $doc = Document::create(['title' => $title, 'description' => 'Archivo de demostración.', 'category_id' => $cat[$code], 'confidentiality' => $conf, 'status' => 'vigente', 'created_by' => $u->id, 'current_version' => 1]);
+            $doc = Document::create(['title' => $title, 'description' => 'Archivo de ejemplo.', 'category_id' => $cat[$code], 'confidentiality' => $conf, 'status' => 'vigente', 'created_by' => $u->id, 'current_version' => 1]);
             DocumentVersion::create(['document_id' => $doc->id, 'version_no' => 1, 'file_id' => $file->id, 'change_note' => 'Versión inicial', 'uploaded_by' => $u->id]);
             if ($code === 'factura') {
-                $b = PettyCashBudget::create(['year' => 2026, 'name' => 'Caja menor 2026 (demo)', 'amount' => 12000000, 'created_by' => $u->id]);
-                PettyCashExpense::create(['budget_id' => $b->id, 'expense_date' => now()->subDays(10)->toDateString(), 'concept' => 'Papelería (demo)', 'provider' => 'Proveedor demo', 'invoice_number' => 'FV-001', 'amount' => 350000, 'document_id' => $doc->id, 'status' => 'legalizado', 'created_by' => $u->id]);
-                PettyCashExpense::create(['budget_id' => $b->id, 'expense_date' => now()->subDays(3)->toDateString(), 'concept' => 'Transporte (demo)', 'provider' => 'Proveedor demo', 'invoice_number' => 'FV-002', 'amount' => 120000, 'status' => 'registrado', 'created_by' => $u->id]);
+                $b = PettyCashBudget::create(['year' => 2026, 'name' => 'Caja menor 2026', 'amount' => 12000000, 'created_by' => $u->id]);
+                PettyCashExpense::create(['budget_id' => $b->id, 'expense_date' => now()->subDays(10)->toDateString(), 'concept' => 'Papelería', 'provider' => 'Proveedor demo', 'invoice_number' => 'FV-001', 'amount' => 350000, 'document_id' => $doc->id, 'status' => 'legalizado', 'created_by' => $u->id]);
+                PettyCashExpense::create(['budget_id' => $b->id, 'expense_date' => now()->subDays(3)->toDateString(), 'concept' => 'Transporte', 'provider' => 'Proveedor demo', 'invoice_number' => 'FV-002', 'amount' => 120000, 'status' => 'registrado', 'created_by' => $u->id]);
             }
         }
         @unlink($pdf);

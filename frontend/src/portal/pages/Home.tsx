@@ -4,6 +4,7 @@ import { ErrorBox, Spinner, useAsync, useDocumentTitle } from '../../shared/ui';
 import { CatPicker, CoverageCard, FeatureCard, HeroCarousel, ModulesGrid, StatCards } from '../components/HomeBlocks';
 import { fmtDate } from '../../shared/format';
 import { DemoBadge } from '../../shared/ui';
+import { PhotoCarousel } from '../components/Social';
 import { useSite } from '../site';
 
 export default function Home() {
@@ -12,6 +13,8 @@ export default function Home() {
   const { data, error, loading, reload } = useAsync(() => publicGet<HomeData>('home'), []);
   const mods = useAsync(() => publicGet<ModuleInfo[]>('modules'), []);
   const news = data?.news[0];
+  // Fotos de las últimas noticias para el carrusel de la tarjeta (estilo red social).
+  const newsPhotos = [...new Set((data?.news ?? []).flatMap((n) => n.images?.length ? n.images : n.image_url ? [n.image_url] : []))].slice(0, 6);
   const event = data?.events[0];
   return (
     <div className="-mb-16 bg-white bg-[url(/img/fondos/fondo-hojas.webp)] bg-cover bg-fixed bg-center pb-16">
@@ -32,7 +35,8 @@ export default function Home() {
 
             {/* Fila 2 del boceto: noticias · actividades · equipo · mapa de cobertura */}
             <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <FeatureCard icon="book" title="Noticias Destacadas" link={news ? `/noticias/${news.slug}` : '/noticias'} linkLabel="Ver más"
+              <FeatureCard icon="book" title="Noticias Destacadas" link="/noticias" linkLabel="Ver más"
+                media={newsPhotos.length ? <PhotoCarousel images={newsPhotos} alt="Noticias del IDEAD" aspect="h-full" /> : undefined}
                 image={news?.image_url ?? '/img/home/estudiantes-circulo.jpg'} imageAlt={news?.image_url ? news.title : 'Estudiantes del IDEAD reunidos en el campus'}>
                 {news ? <><span className="line-clamp-3 font-semibold text-ink">{news.title}</span><span className="mt-1 block text-xs">{fmtDate(news.date)} {news.is_demo && <DemoBadge />}</span></> : 'Conoce lo que sucede en el IDEAD y sus Centros de Atención Tutorial.'}
               </FeatureCard>

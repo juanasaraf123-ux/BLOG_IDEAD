@@ -17,7 +17,7 @@ export interface CatSummary {
   summary: { students: Kpi | null; teachers: Kpi | null; municipalities: number | null; programs: number | null };
 }
 
-export interface NewsCard { slug: string; title: string; summary: string | null; date: string | null; category: string | null; image_url: string | null; cat: string | null; is_demo: boolean }
+export interface NewsCard { slug: string; title: string; summary: string | null; date: string | null; category: string | null; image_url: string | null; images?: string[]; cat: string | null; is_demo: boolean }
 export interface EventCard { slug: string; title: string; summary: string | null; starts_at: string; ends_at: string | null; location: string | null; category: string | null; cat: string | null; is_demo: boolean }
 
 export interface HomeData {

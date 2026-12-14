@@ -26,7 +26,6 @@ const NAV = [
   { to: '/multimedia', label: 'Multimedia' },
 ];
 const NAV_END = [
-  { to: '/transparencia', label: 'Transparencia' },
   { to: '/sobre-idead', label: 'Sobre IDEAD' },
 ];
 
@@ -132,14 +131,9 @@ export function Header() {
   );
 }
 
+/** El aviso de entorno de demostración ya no se muestra (decisión del IDEAD). */
 export function DemoBanner() {
-  const site = useSite();
-  if (!site?.demo_mode) return null;
-  return (
-    <div role="note" className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950">
-      Entorno de demostración: las cifras y contenidos marcados como <span className="rounded bg-amber-300 px-1">DEMO</span> son ficticios y no constituyen información oficial del IDEAD.
-    </div>
-  );
+  return null;
 }
 
 const SOCIAL: { match: RegExp; name: string; d: string }[] = [
@@ -195,7 +189,6 @@ export function Footer() {
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3 text-xs lg:px-8">
           <span>© {new Date().getFullYear()} {s?.university_name ?? 'Universidad del Tolima'} · IDEAD. La información publicada es agregada y autorizada.</span>
           <span className="flex flex-wrap gap-x-4 gap-y-1 lg:ml-auto">
-            <Link className="hover:underline" to="/transparencia">Transparencia y fuentes</Link>
             <Link className="hover:underline" to="/pagina/privacidad">Privacidad</Link>
             <Link className="hover:underline" to="/pagina/accesibilidad">Accesibilidad</Link>
             <Link className="hover:underline" to="/mapa-del-sitio">Mapa del sitio</Link>

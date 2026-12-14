@@ -11,6 +11,7 @@ function loadGeo() {
   return cache;
 }
 
+/** Se mantiene por compatibilidad: los puntos ya no se dibujan (decisión del IDEAD). */
 export interface MapPoint { lat: number; lng: number; label: string; id: string; active?: boolean }
 
 const RED_SCALE = ['#f3c9c9', '#e58f8f', '#d24b4c', '#b51c1e', '#7e1214'];
@@ -24,6 +25,8 @@ interface Props {
   onPointSelect?: (id: string) => void;
   title: string;
   formatValue?: (v: number) => string;
+  /** Texto para departamentos sin valor (p. ej. «No hay CAT disponibles»). */
+  emptyLabel?: string;
   className?: string;
 }
 
@@ -31,19 +34,17 @@ interface Props {
  * Mapa interactivo de Colombia por departamentos. Accesible: cada departamento con datos es enfocable con teclado,
  * tiene nombre accesible y existe una tabla equivalente fuera del mapa (responsabilidad del componente contenedor).
  */
-export function ColombiaMap({ values = {}, points = [], selected, onSelect, onPointSelect, title, formatValue = (v) => String(v), className = '' }: Props) {
+export function ColombiaMap({ values = {}, selected, onSelect, title, formatValue = (v) => String(v), emptyLabel = 'Sin datos', className = '' }: Props) {
   const [geo, setGeo] = useState<FeatureCollection<Geometry, { code: string; name: string }> | null>(null);
   const [hover, setHover] = useState<{ name: string; value: number | null; x: number; y: number } | null>(null);
   useEffect(() => { loadGeo().then(setGeo).catch(() => setGeo(null)); }, []);
 
   const W = 520, H = 640;
-  const { path, island, project } = useMemo(() => {
-    if (!geo) return { path: null, island: null, project: null };
+  // Solo el territorio continental (sin el recuadro de San Andrés, por decisión del IDEAD).
+  const path = useMemo(() => {
+    if (!geo) return null;
     const mainland = { ...geo, features: geo.features.filter((f) => f.properties.code !== '88') };
-    const proj = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], mainland);
-    const isl = geo.features.find((f) => f.properties.code === '88');
-    const islProj = isl ? geoMercator().fitExtent([[18, 18], [88, 88]], isl) : null;
-    return { path: geoPath(proj), island: isl && islProj ? { f: isl, p: geoPath(islProj) } : null, project: proj };
+    return geoPath(geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], mainland));
   }, [geo]);
 
   const nums = Object.values(values).filter((v): v is number => typeof v === 'number' && v > 0);
@@ -66,7 +67,7 @@ export function ColombiaMap({ values = {}, points = [], selected, onSelect, onPo
       <path key={code} d={p(f) ?? ''} fill={color(code)} stroke={isSel ? '#2b2f33' : '#ffffff'} strokeWidth={isSel ? 2.2 : 0.8}
         className={`transition-[fill] duration-200 ${onSelect ? 'cursor-pointer hover:brightness-95 focus:outline-none' : ''}`}
         tabIndex={onSelect && has ? 0 : -1} role={onSelect ? 'button' : undefined}
-        aria-label={`${f.properties.name}${has ? `: ${formatValue(v as number)}` : ': sin datos'}`} aria-pressed={onSelect ? isSel : undefined}
+        aria-label={onSelect ? `${f.properties.name}: ${has ? formatValue(v as number) : emptyLabel}` : undefined} aria-pressed={onSelect ? isSel : undefined}
         onClick={() => onSelect?.(isSel ? null : code, f.properties.name)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect?.(isSel ? null : code, f.properties.name); } }}
         onMouseMove={(e) => {
@@ -86,29 +87,11 @@ export function ColombiaMap({ values = {}, points = [], selected, onSelect, onPo
           </filter>
         </defs>
         <g filter="url(#map-shadow)">{geo.features.filter((f) => f.properties.code !== '88').map((f) => renderDept(f as DeptFeature, path))}</g>
-        {island && (
-          <g>
-            <rect x="12" y="12" width="82" height="82" rx="6" fill="white" stroke="#d0d0d0" />
-            {renderDept(island.f as DeptFeature, island.p)}
-            <text x="53" y="104" textAnchor="middle" fontSize="9" fill="#5f656b">San Andrés</text>
-          </g>
-        )}
-        {project && points.map((pt) => {
-          const xy = project([pt.lng, pt.lat]);
-          if (!xy) return null;
-          return (
-            <g key={pt.id} transform={`translate(${xy[0]},${xy[1]})`} className={onPointSelect ? 'cursor-pointer' : ''}
-              onClick={() => onPointSelect?.(pt.id)} tabIndex={onPointSelect ? 0 : -1} role={onPointSelect ? 'button' : undefined} aria-label={pt.label}
-              onKeyDown={(e) => { if (e.key === 'Enter') onPointSelect?.(pt.id); }}>
-              <circle r={pt.active ? 9 : 6} fill={pt.active ? '#ffffff' : '#2b2f33'} stroke={pt.active ? '#c51718' : '#fff'} strokeWidth={pt.active ? 4 : 1.5} />
-              <title>{pt.label}</title>
-            </g>
-          );
-        })}
       </svg>
       {hover && (
-        <div className="pointer-events-none absolute z-10 rounded-lg bg-ink px-3 py-1.5 text-sm text-white shadow-lg" style={{ left: hover.x + 12, top: hover.y + 12 }}>
-          <strong>{hover.name}</strong>{hover.value !== null && <> · {formatValue(hover.value)}</>}
+        <div className="pointer-events-none absolute z-10 min-w-36 rounded-xl bg-ink px-3 py-2 text-sm text-white shadow-xl" style={{ left: hover.x + 12, top: hover.y + 12 }}>
+          <strong className="block">{hover.name}</strong>
+          <span className={`block text-xs ${hover.value !== null && hover.value > 0 ? 'text-white/90' : 'text-white/70'}`}>{hover.value !== null && hover.value > 0 ? formatValue(hover.value) : emptyLabel}</span>
         </div>
       )}
       {max > 0 && (
@@ -116,7 +99,7 @@ export function ColombiaMap({ values = {}, points = [], selected, onSelect, onPo
           <span>Menor</span>
           {RED_SCALE.slice(1).map((c) => <span key={c} className="h-2.5 w-6 rounded-sm" style={{ background: c }} />)}
           <span>Mayor</span>
-          <span className="ml-3 inline-block h-2.5 w-6 rounded-sm bg-[#b4b4b6]" /> <span>Sin datos</span>
+          <span className="ml-3 inline-block h-2.5 w-6 rounded-sm bg-[#b4b4b6]" /> <span>{emptyLabel}</span>
         </figcaption>
       )}
     </figure>

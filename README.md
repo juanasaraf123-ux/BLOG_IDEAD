@@ -14,7 +14,9 @@ Portal de información, indicadores y gestión del Instituto de Educación a Dis
 cd backend && composer install && cp .env.example .env
 # en .env: APP_ENV=local, APP_DEBUG=true, DB_CONNECTION=sqlite, IDEAD_DEMO_DATA=true, DEMO_PASSWORD=<clave>
 touch database/database.sqlite && php artisan key:generate
-php artisan migrate --seed && php artisan db:seed --class=DemoDataSeeder && php artisan storage:link
+php artisan migrate --seed && php artisan db:seed --class=DemoDataSeeder
+php artisan db:seed --class=UniversidadTolimaSeeder   # de nuevo, para que la demostración no marque registros oficiales
+php artisan storage:link
 php artisan serve
 ```
 

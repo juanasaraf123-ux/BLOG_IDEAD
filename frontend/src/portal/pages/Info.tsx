@@ -146,7 +146,7 @@ export function Search() {
 export function SiteMap() {
   useDocumentTitle('Mapa del sitio');
   const site = useSite();
-  const links = [['/', 'Inicio'], ['/cat', 'Centros de Atención Tutorial'], ['/programas', 'Oferta académica'], ['/actividades', 'Actividades'], ['/proyectos', 'Proyectos'], ['/noticias', 'Noticias'], ['/multimedia', 'Multimedia'], ['/estadisticas', 'Estadísticas'], ['/transparencia', 'Transparencia'], ['/sobre-idead', 'Sobre IDEAD'], ['/buscar', 'Buscar']];
+  const links = [['/', 'Inicio'], ['/cat', 'Centros de Atención Tutorial'], ['/programas', 'Oferta académica'], ['/actividades', 'Actividades'], ['/proyectos', 'Proyectos'], ['/noticias', 'Noticias'], ['/multimedia', 'Multimedia'], ['/estadisticas', 'Estadísticas'], ['/sobre-idead', 'Sobre IDEAD'], ['/buscar', 'Buscar']];
   return (
     <PageShell title="Mapa del sitio">
       <div className="grid gap-8 md:grid-cols-3">

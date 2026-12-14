@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { publicGet } from '../../shared/api';
 import { Icon } from '../../shared/icons';
 import type { IndicatorMeta, ModuleInfo } from '../../shared/types';
@@ -57,7 +57,6 @@ export function ModulePage() {
           <div className="min-w-0 space-y-6">
             <FilterBar show={filtersFor(data.indicators)} />
             {data.indicators.map((i) => <IndicatorCard key={i.code} meta={i} filters={values} />)}
-            <p className="text-sm text-muted">¿Buscas la metodología y fuentes de todos los indicadores? Consulta <Link to="/transparencia" className="text-ut-red underline">Transparencia</Link>.</p>
           </div>
         </div>
       )}

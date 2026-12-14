@@ -30,10 +30,8 @@ export function CatList() {
       {data && data.length > 0 && (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
           <div>
-            <ColombiaMap title="Mapa de los CAT del IDEAD por departamento" values={byDept} selected={dept} onSelect={setDept} formatValue={(v) => `${v} CAT`}
-              points={data.filter((c) => c.latitude !== null).map((c) => ({ id: c.slug, lat: c.latitude!, lng: c.longitude!, label: `${c.name} (${c.municipality})` }))}
-              onPointSelect={(slug) => (window.location.href = `/cat/${slug}`)} />
-            <p className="mt-2 text-xs text-muted">Ubicaciones mostradas solo para CAT con coordenadas verificadas. Límites: DANE – MGN.</p>
+            <ColombiaMap title="Mapa de los CAT del IDEAD por departamento" values={byDept} selected={dept} onSelect={setDept} formatValue={(v) => (v === 1 ? "1 CAT disponible" : `${v} CAT disponibles`)} emptyLabel="No hay CAT disponibles" />
+            <p className="mt-2 text-xs text-muted">Pase el cursor sobre un departamento para ver sus CAT. Límites: DANE – MGN.</p>
           </div>
           <div>
             <div className="mb-4 flex flex-wrap gap-3">
@@ -139,7 +137,7 @@ export function CatDetail() {
                   <li key={f.code} className="min-w-[9rem] rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-white/25 backdrop-blur">
                     <p className="text-2xl leading-none font-extrabold tabular-nums">{fmtValue(f.value, f.value_type)}</p>
                     <p className="mt-1 text-xs leading-tight text-white/85">{f.name}</p>
-                    <p className="text-[0.65rem] text-white/65">{f.period}{f.is_demo ? ' · DEMO' : ''}</p>
+                    <p className="text-[0.65rem] text-white/65">{f.period}</p>
                   </li>
                 ))}
               </ul>
