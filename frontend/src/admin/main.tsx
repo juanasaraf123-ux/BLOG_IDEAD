@@ -31,13 +31,13 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
     { to: '/r/actividades', label: 'Actividades', icon: 'calendar', perms: ['content.create', 'content.publish'] },
     { to: '/h/proyectos', label: 'Proyectos', icon: 'project', perms: ['projects.edit', 'entities.publish'] },
   ] },
-  { section: 'Comunicaciones', entries: [
+  { section: 'Portal público', entries: [
     { to: '/r/noticias', label: 'Noticias', icon: 'book', perms: ['content.create', 'content.publish'] },
-    { to: '/r/multimedia', label: 'Multimedia', icon: 'image', perms: ['media.manage', 'content.publish'] },
-    { group: 'Contenidos del portal', icon: 'globe', items: [
-      { to: '/h/inicio-portal', label: 'Inicio y Equipo IDEAD', icon: 'home', perms: ['content.site'] },
-      { to: '/r/paginas', label: 'Páginas', icon: 'file', perms: ['content.create', 'content.publish'] },
-    ] },
+    { to: '/r/carrusel', label: 'Carrusel del inicio', icon: 'home', perms: ['content.site'] },
+    { to: '/r/multimedia', label: 'Fotos y videos', icon: 'image', perms: ['media.manage', 'content.publish'] },
+    { to: '/r/equipo', label: 'Equipo IDEAD', icon: 'people', perms: ['content.site'] },
+    { to: '/r/destacados', label: 'Cifras del inicio', icon: 'chart', perms: ['content.site'] },
+    { to: '/r/paginas', label: 'Páginas (Sobre IDEAD, contacto…)', icon: 'file', perms: ['content.create', 'content.publish'] },
   ] },
   { section: 'Información', entries: [
     { to: '/bases', label: 'Bases de datos', icon: 'table', perms: ['records.view', 'records.import'] },
@@ -51,6 +51,7 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
       { to: '/configuracion', label: 'Configuración general', icon: 'settings', perms: ['settings.manage'] },
       { to: '/usuarios', label: 'Usuarios', icon: 'user', perms: ['users.view', 'users.manage'] },
       { to: '/roles', label: 'Roles y permisos', icon: 'shield', perms: ['roles.manage', 'users.view'] },
+      { to: '/r/categorias-noticias', label: 'Categorías de noticias', icon: 'filter', perms: ['content.site'] },
       { to: '/h/referencias', label: 'Dependencias y listas', icon: 'filter', perms: ['catalogs.manage'] },
     ] },
   ] },

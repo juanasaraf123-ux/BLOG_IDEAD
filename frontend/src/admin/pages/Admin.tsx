@@ -30,6 +30,8 @@ const PENDING_LABELS: Record<string, [string, string, string]> = {
 /** Accesos rápidos (solo los que el rol puede usar). */
 const QUICK: { to: string; label: string; text: string; icon: string; tone: string; perms: string[] }[] = [
   { to: '/r/noticias', label: 'Gestionar Noticias', text: 'Publicar novedades', icon: 'book', tone: 'from-ut-red to-ut-red-dark', perms: ['content.create', 'content.publish'] },
+  { to: '/r/carrusel', label: 'Carrusel del inicio', text: 'Imágenes del inicio', icon: 'home', tone: 'from-idead-blue to-[#1d4f88]', perms: ['content.site'] },
+  { to: '/r/multimedia', label: 'Fotos y videos', text: 'Galería del portal', icon: 'image', tone: 'from-idead-teal to-idead-teal-dark', perms: ['media.manage', 'content.publish'] },
   { to: '/r/actividades', label: 'Crear Actividad', text: 'Agenda y calendario', icon: 'calendar', tone: 'from-idead-teal to-idead-teal-dark', perms: ['content.create', 'content.publish'] },
   { to: '/informes', label: 'Generar Reportes', text: 'PDF y Excel', icon: 'download', tone: 'from-idead-blue to-[#1d4f88]', perms: ['reports.internal.export', 'petty_cash.view'] },
   { to: '/h/cat', label: 'CAT y Mapas', text: 'Fichas territoriales', icon: 'pin', tone: 'from-ut-red to-ut-red-dark', perms: ['cats.edit', 'entities.publish', 'programs.edit'] },

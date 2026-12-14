@@ -45,7 +45,7 @@ export default function Home() {
                 {event ? <><span className="line-clamp-3 font-semibold text-ink">{event.title}</span><span className="mt-1 block text-xs">{fmtDate(event.starts_at)} {event.is_demo && <DemoBadge />}</span></> : 'Consulta la agenda académica y las actividades de los CAT.'}
               </FeatureCard>
               <FeatureCard icon="people" title="Equipo IDEAD" link="/sobre-idead" linkLabel="Conoce más"
-                image="/img/home/grupo-idead.jpg" imageAlt="Comunidad IDEAD en el campus de la Universidad del Tolima">
+                image={data.team.find((t) => t.photo_url)?.photo_url ?? "/img/home/grupo-idead.jpg"} imageAlt="Equipo del IDEAD">
                 {data.team.length ? `${data.team.slice(0, 3).map((t) => t.name).join(' · ')}` : 'Conoce las dependencias que acompañan tu proceso formativo.'}
               </FeatureCard>
               <CoverageCard cats={data.cats} />

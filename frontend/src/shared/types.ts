@@ -25,7 +25,7 @@ export interface HomeData {
   slides: { title: string; subtitle: string | null; image_url: string | null; link_url: string | null; is_demo: boolean }[];
   news: NewsCard[];
   events: EventCard[];
-  team: { id: number; name: string; description: string | null; email: string | null; phone: string | null; link: string | null }[];
+  team: { id: number; name: string; description: string | null; email: string | null; phone: string | null; link: string | null; photo_url?: string | null }[];
   cats: CatSummary[];
 }
 

@@ -23,6 +23,7 @@ class TeamUnitController extends ResourceController
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:60',
             'link' => ['nullable', 'string', 'max:255', 'regex:#^(/|https://)#'],
+            'photo_file_id' => 'nullable|exists:files,id',
             'sort' => 'integer|min:0',
             'is_active' => 'boolean',
         ];

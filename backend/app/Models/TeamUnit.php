@@ -16,4 +16,16 @@ class TeamUnit extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    protected $appends = ['photo_url'];
+
+    protected $hidden = ['photo'];
+
+    public function photo() { return $this->belongsTo(StoredFile::class, 'photo_file_id'); }
+
+    /** URL pública de la foto (solo archivos del disco público). */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        return $this->photo?->url;
+    }
 }

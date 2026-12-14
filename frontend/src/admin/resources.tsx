@@ -54,7 +54,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
   },
   multimedia: {
     icon: 'image',
-    title: 'Multimedia', endpoint: 'media', entity: 'MediaItem', editPermission: ['media.manage'], publishPermission: CONTENT_PUB, workflowField: 'status',
+    title: 'Fotos y videos', endpoint: 'media', entity: 'MediaItem', editPermission: ['media.manage'], publishPermission: CONTENT_PUB, workflowField: 'status',
     description: 'Fotos y videos del portal. Las fotos deben tener autorización de uso de imagen; los videos se agregan con el enlace de YouTube o Vimeo.',
     fields: [
       { name: 'title', label: 'Título', type: 'text', required: true },
@@ -85,7 +85,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
   },
   carrusel: {
     icon: 'image',
-    title: 'Carrusel', description: 'Imágenes grandes que rotan en la parte superior del inicio del portal.', endpoint: 'hero-slides', entity: 'HeroSlide', editPermission: ['content.site'],
+    title: 'Carrusel del inicio', description: 'Imágenes grandes que rotan arriba en el inicio del portal. Use imágenes horizontales de 1600 × 800 px aproximadamente. Las que estén activas se muestran en el orden indicado.', endpoint: 'hero-slides', entity: 'HeroSlide', editPermission: ['content.site'],
     fields: [
       { name: 'title', label: 'Título (texto alternativo)', type: 'text', required: true, full: true },
       { name: 'subtitle', label: 'Subtítulo', type: 'text', full: true },
@@ -122,6 +122,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     icon: 'people',
     title: 'Equipo IDEAD', description: 'Dependencias del IDEAD con su correo y teléfono, tal como aparecen en el portal.', endpoint: 'team-units', entity: 'TeamUnit', editPermission: ['content.site'],
     fields: [
+      { name: 'photo_file_id', label: 'Foto (de la dependencia o del equipo)', type: 'image' },
       { name: 'name', label: 'Nombre de la unidad', type: 'text', required: true },
       { name: 'email', label: 'Correo institucional', type: 'email' },
       { name: 'phone', label: 'Teléfono', type: 'text' },
@@ -132,6 +133,8 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     ],
     defaults: { is_active: true, sort: 0 },
     columns: [{ key: 'name', label: 'Unidad' }, { key: 'email', label: 'Correo' }, { key: 'sort', label: 'Orden' }],
+    imageUrls: (r) => ({ photo_file_id: r.photo_url }),
+    card: { image: (r) => r.photo_url, subtitle: () => 'Equipo IDEAD', meta: (r) => [r.email, r.phone].filter(Boolean).join(' · ') || 'Sin datos de contacto' },
   },
   'categorias-noticias': {
     icon: 'filter',

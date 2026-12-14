@@ -319,33 +319,33 @@ export function ResourcePage({ cfg, embedded = false, hideDescription = false }:
       {error && <ErrorBox message={error} onRetry={reload} />}
       {view === 'cards' && cfg.card && (
         <>
-          {loading && <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{[0, 1, 2, 3].map((k) => <div key={k} className="skeleton h-72" />)}</div>}
+          {loading && <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">{[0, 1, 2, 3].map((k) => <div key={k} className="skeleton h-40" />)}</div>}
           {!loading && data?.data.length === 0 && <Empty />}
           {!loading && (
-            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
               {data?.data.map((r) => {
                 const img = cfg.card!.image?.(r);
+                const status = cfg.workflowField && r[cfg.workflowField] ? <StatusBadge s={r[cfg.workflowField]} /> : null;
                 return (
                   <li key={r.id}>
                     <button type="button" onClick={() => setEditing(r.id)} className="admin-card admin-card-hover group flex h-full w-full flex-col overflow-hidden text-left">
-                      <span className="relative block aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#fbe9e8] via-ivory to-idead-teal-50">
-                        {img ? <><img src={img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent" aria-hidden /></> : (
-                          <span className="relative grid h-full w-full place-items-center">
-                            <span className="absolute -right-6 -bottom-8 h-32 w-32 rounded-full border-[14px] border-ut-red/10" aria-hidden />
-                            <span className="absolute top-4 left-6 h-10 w-10 rounded-full bg-idead-teal/15" aria-hidden />
-                            <span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-4xl text-ut-red shadow-lg"><Icon name={cfg.icon ?? 'image'} /></span>
-                            <span className="absolute bottom-2 left-3 text-[0.65rem] font-semibold text-muted">Sin fotografía cargada</span>
-                          </span>
-                        )}
-                        <span className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                          {cfg.workflowField && r[cfg.workflowField] && <span className="rounded-full bg-white/95 shadow-sm"><StatusBadge s={r[cfg.workflowField]} /></span>}
-                          
+                      {img ? (
+                        <span className="relative block aspect-[16/9] overflow-hidden bg-warm">
+                          <img src={img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                          {status && <span className="absolute top-2 left-2 rounded-full bg-white/95 shadow-sm">{status}</span>}
                         </span>
-                      </span>
-                      <span className="flex flex-1 flex-col p-4">
-                        {cfg.card!.subtitle && <span className="text-xs font-bold tracking-wide text-ut-red uppercase">{cfg.card!.subtitle(r)}</span>}
-                        <span className="font-display mt-0.5 line-clamp-2 font-bold text-ink group-hover:text-ut-red">{cfg.card!.title ? cfg.card!.title(r) : String(r[cfg.columns[0].key] ?? '—')}</span>
-                        {cfg.card!.meta && <span className="mt-auto pt-3 text-xs text-muted">{cfg.card!.meta(r)}</span>}
+                      ) : (
+                        /* Sin foto: franja delgada con el icono, para no desperdiciar espacio */
+                        <span className="flex items-center gap-2 border-b border-line bg-gradient-to-r from-[#fbe9e8] to-ivory px-3 py-2">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-lg text-ut-red shadow-sm"><Icon name={cfg.icon ?? 'image'} /></span>
+                          <span className="text-[0.68rem] text-muted">Sin foto</span>
+                          {status && <span className="ml-auto">{status}</span>}
+                        </span>
+                      )}
+                      <span className="flex flex-1 flex-col p-3">
+                        {cfg.card!.subtitle && <span className="text-[0.68rem] font-bold tracking-wide text-ut-red uppercase">{cfg.card!.subtitle(r)}</span>}
+                        <span className="font-display line-clamp-2 text-sm leading-snug font-bold text-ink group-hover:text-ut-red">{cfg.card!.title ? cfg.card!.title(r) : String(r[cfg.columns[0].key] ?? '—')}</span>
+                        {cfg.card!.meta && <span className="mt-auto line-clamp-1 pt-2 text-xs text-muted">{cfg.card!.meta(r)}</span>}
                       </span>
                     </button>
                   </li>
