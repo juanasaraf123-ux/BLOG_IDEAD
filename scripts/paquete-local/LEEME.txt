@@ -12,10 +12,12 @@ Lo que necesita (una sola vez)
 Para ver el portal
 ------------------
 1. Descomprima este archivo .zip en una carpeta, por ejemplo C:\portal-idead
-   (clic derecho sobre el .zip > "Extraer todo").
-2. Abra la carpeta y haga doble clic en INICIAR-PORTAL.bat
-3. Se abre una ventana negra y luego el navegador con el portal.
+   (clic derecho sobre el .zip > "Extraer todo"). No lo abra desde dentro del .zip.
+2. Abra la carpeta portal-idead y haga doble clic en INICIAR-PORTAL.bat
+   Si Windows muestra "Windows protegio su PC": clic en "Mas informacion" > "Ejecutar de todas formas".
+3. Se abre una ventana negra. Espere unos segundos: el navegador se abre solo con el portal.
    NO cierre la ventana negra mientras usa la pagina.
+4. Si el navegador no se abre, escriba en el navegador:  http://127.0.0.1:8000
 
 Direcciones
 -----------

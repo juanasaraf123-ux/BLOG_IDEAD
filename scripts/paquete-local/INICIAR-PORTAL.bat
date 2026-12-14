@@ -7,7 +7,7 @@ where php >nul 2>nul
 if errorlevel 1 (
   echo.
   echo  No se encontro PHP en este computador.
-  echo  Instale Laragon (https://laragon.org/download/) y vuelva a abrir este archivo.
+  echo  Instale Laragon, desde https://laragon.org/download/ y vuelva a abrir este archivo.
   echo  Si ya lo instalo, abra Laragon, menu "Tools" ^> "Path" ^> "Add Laragon to Path" y reinicie el equipo.
   echo.
   pause
@@ -18,17 +18,29 @@ php -r "exit(version_compare(PHP_VERSION, '8.3.0', '>=') ? 0 : 1);"
 if errorlevel 1 (
   echo.
   echo  Su PHP es muy antiguo. El portal necesita PHP 8.3 o superior.
-  echo  Instale Laragon (https://laragon.org/download/), que trae PHP 8.3 o mas reciente.
+  echo  Instale Laragon, desde https://laragon.org/download/ que trae PHP 8.3 o mas reciente.
   echo.
   pause
   exit /b 1
 )
 
-php -r "exit(extension_loaded('pdo_sqlite') && extension_loaded('mbstring') && extension_loaded('fileinfo') ? 0 : 1);"
+php -r "$f=[]; foreach(['pdo_sqlite','sqlite3','mbstring','fileinfo','openssl','ctype','tokenizer'] as $e) if(!extension_loaded($e)) $f[]=$e; if($f){echo implode(', ',$f); exit(1);}" > "%TEMP%\idead-ext.txt"
 if errorlevel 1 (
   echo.
-  echo  A su PHP le faltan extensiones: pdo_sqlite, mbstring o fileinfo.
-  echo  En Laragon: clic derecho ^> PHP ^> Extensions y active pdo_sqlite, sqlite3, mbstring y fileinfo.
+  echo  A su PHP le faltan estas extensiones:
+  type "%TEMP%\idead-ext.txt"
+  echo.
+  echo  En Laragon: clic derecho ^> PHP ^> Extensions y active cada una de la lista.
+  echo  Luego cierre esta ventana y vuelva a abrir INICIAR-PORTAL.bat
+  echo.
+  pause
+  exit /b 1
+)
+
+if not exist "backend\vendor\autoload.php" (
+  echo.
+  echo  Faltan archivos del portal. Asegurese de haber hecho clic derecho ^> "Extraer todo"
+  echo  y de abrir INICIAR-PORTAL.bat desde la carpeta extraida, no desde dentro del .zip
   echo.
   pause
   exit /b 1
@@ -50,6 +62,13 @@ echo    NO CIERRE ESTA VENTANA mientras usa la pagina.
 echo    Para apagar el portal, cierre esta ventana.
 echo  ============================================================
 echo.
-start "" "http://127.0.0.1:8000"
+echo    Encendiendo el portal... el navegador se abrira en unos segundos.
+echo.
+rem Abre el navegador cuando el portal ya responde (espera hasta 30 segundos).
+start "" /b powershell -NoProfile -Command "for($i=0;$i -lt 30;$i++){try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/up -TimeoutSec 2 | Out-Null; break}catch{Start-Sleep 1}}; Start-Process 'http://127.0.0.1:8000'"
 php artisan serve --host=127.0.0.1 --port=8000
+echo.
+echo  El portal se detuvo. Si aparece un error arriba, copielo y envielo para revisarlo.
+echo  (Si dice que el puerto 8000 esta ocupado, cierre las otras ventanas negras del portal o reinicie el equipo.)
+echo.
 pause
