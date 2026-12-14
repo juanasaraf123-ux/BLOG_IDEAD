@@ -8,7 +8,7 @@ export function Logo() {
   const site = useSite();
   return (
     <Link to="/" className="flex shrink-0 items-center" aria-label="Inicio — Instituto de Educación a Distancia, Universidad del Tolima">
-      <img src={site?.settings.logo_url ?? '/img/logo-ut-idead.svg'} alt="Universidad del Tolima · Conocimiento que transforma · Instituto de Educación a Distancia" className="h-10 w-auto sm:h-12" />
+      <img src={site?.settings.logo_url ?? '/img/logo-ut-idead.svg'} alt="Universidad del Tolima · Conocimiento que transforma · Instituto de Educación a Distancia" className="h-9 w-auto xl:h-10" />
     </Link>
   );
 }
@@ -27,7 +27,7 @@ const NAV_END = [
 ];
 
 const pill = (active: boolean) =>
-  `flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[0.8rem] font-semibold min-[1600px]:px-2.5 whitespace-nowrap transition ${active ? 'bg-ut-red text-white shadow-md shadow-ut-red/25' : 'text-[#4a4f55] hover:bg-ut-red-50 hover:text-ut-red'}`;
+  `flex items-center gap-1.5 rounded-full px-2 py-1 text-[0.82rem] font-semibold 2xl:px-2.5 2xl:text-[0.87rem] whitespace-nowrap transition ${active ? 'bg-ut-red text-white shadow-md shadow-ut-red/25' : 'text-[#4a4f55] hover:bg-ut-red-50 hover:text-ut-red'}`;
 
 function StatsMenu({ onNavigate }: { onNavigate?: () => void }) {
   const site = useSite();
@@ -47,7 +47,7 @@ function StatsMenu({ onNavigate }: { onNavigate?: () => void }) {
         Estadísticas <Icon name="chevronDown" className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="fade-in z-40 mt-1 w-full rounded-xl border border-line bg-white p-2 shadow-xl lg:absolute lg:left-1/2 lg:w-[34rem] lg:-translate-x-1/2">
+        <div className="fade-in z-40 mt-1 w-full rounded-xl border border-line bg-white p-2 shadow-xl xl:absolute xl:left-1/2 xl:w-[34rem] xl:-translate-x-1/2">
           <Link to="/estadisticas" onClick={onNavigate} className="mb-1 block rounded-lg px-3 py-2 font-semibold text-ut-red hover:bg-ut-red-50">Todos los indicadores →</Link>
           <ul className="grid gap-0.5 sm:grid-cols-2">
             {site?.modules.map((m) => (
@@ -81,6 +81,27 @@ function SearchBox({ className = '' }: { className?: string }) {
   );
 }
 
+/** Buscador compacto: un botón con lupa que despliega el campo de búsqueda debajo. */
+function SearchToggle() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, []);
+  return (
+    <div ref={ref} className="relative" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button type="button" aria-label="Buscar en el portal" aria-expanded={open} onClick={() => setOpen(!open)}
+        className={`grid h-9 w-9 place-items-center rounded-full text-xl transition ${open ? 'bg-ut-red text-white' : 'text-ink hover:bg-ut-red-50 hover:text-ut-red'}`}><Icon name="search" /></button>
+      {open && <div className="fade-in absolute right-0 z-40 mt-2 w-72 rounded-2xl border border-line bg-white p-2 shadow-xl"><SearchBox className="flex" /></div>}
+    </div>
+  );
+}
+
+/** Encabezado en una sola fila: logo, menú, buscador desplegable e ingreso al panel. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -93,35 +114,30 @@ export function Header() {
       {NAV_END.map((n) => <li key={n.to}><NavLink to={n.to} className={navLink}>{n.label}</NavLink></li>)}
     </>
   );
-  const login = (
-    <a href="/admin/" className="flex shrink-0 items-center gap-2 rounded-full bg-ut-red px-4 py-2 text-sm font-bold text-white shadow-md shadow-ut-red/25 hover:bg-ut-red-dark" title="Acceso para funcionarios autorizados">
-      <Icon name="user" className="text-lg" /> Iniciar Sesión
-    </a>
-  );
   return (
-    <header className="sticky top-0 z-30 border-b border-white/60 bg-white/85 shadow-[0_6px_20px_-14px_rgba(120,20,20,0.35)] backdrop-blur-md">
-      <div className="relative">
-        <div className="relative mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 lg:px-6">
-          <Logo />
-          <nav aria-label="Menú principal" className="order-3 hidden w-full lg:block 2xl:order-none 2xl:ml-auto 2xl:w-auto">
-            <ul className="flex items-center justify-center gap-0.5 rounded-full border border-line/80 bg-white/80 p-1 shadow-sm 2xl:justify-start">{items()}</ul>
-          </nav>
-          <div className="ml-auto hidden items-center gap-3 lg:flex 2xl:ml-2">
-            <SearchBox className="w-36 min-[1600px]:w-40" />
-            {login}
-          </div>
-          <button className="ml-auto rounded-lg p-2 text-2xl text-ink lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen((o) => !o)}>
-            <Icon name={open ? 'close' : 'menu'} />
-          </button>
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-white/90 shadow-[0_6px_20px_-14px_rgba(120,20,20,0.35)] backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-1.5 lg:px-6">
+        <Logo />
+        <nav aria-label="Menú principal" className="ml-auto hidden xl:block">
+          <ul className="flex items-center gap-0.5">{items()}</ul>
+        </nav>
+        <div className="ml-auto hidden items-center gap-1.5 xl:ml-1 xl:flex">
+          <SearchToggle />
+          <a href="/admin/" className="flex shrink-0 items-center gap-1.5 rounded-full bg-ut-red px-3 py-1.5 text-sm font-bold text-white shadow-md shadow-ut-red/25 hover:bg-ut-red-dark" title="Iniciar sesión — acceso para funcionarios autorizados">
+            <Icon name="user" className="text-base" /><span>Iniciar Sesión</span>
+          </a>
         </div>
+        <button className="ml-auto rounded-lg p-2 text-2xl text-ink xl:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen((o) => !o)}>
+          <Icon name={open ? 'close' : 'menu'} />
+        </button>
       </div>
       {open && (
-        <div id="mobile-menu" className="fade-in max-h-[80vh] overflow-y-auto border-t border-line bg-white px-4 pb-6 lg:hidden">
+        <div id="mobile-menu" className="fade-in max-h-[80vh] overflow-y-auto border-t border-line bg-white px-4 pb-6 xl:hidden">
           <SearchBox className="my-3 flex" />
           <nav aria-label="Menú principal móvil">
             <ul className="space-y-1">{items(() => setOpen(false))}</ul>
           </nav>
-          <div className="mt-4">{login}</div>
+          <a href="/admin/" className="mt-4 inline-flex items-center gap-2 rounded-full bg-ut-red px-4 py-2 text-sm font-bold text-white"><Icon name="user" /> Iniciar Sesión</a>
         </div>
       )}
     </header>
@@ -197,23 +213,23 @@ export function PageShell({ title, intro, children, crumbs }: { title: string; i
       <section className="relative isolate overflow-hidden bg-gradient-to-br from-ut-red via-[#b3161f] to-ut-red-dark text-white">
         <span className="absolute -top-28 -left-20 -z-10 h-72 w-72 rounded-full bg-white/[0.07]" aria-hidden />
         <span className="absolute -right-16 -bottom-32 -z-10 h-80 w-80 rounded-full border-[36px] border-white/[0.07]" aria-hidden />
-        <svg className="absolute inset-x-0 bottom-0 -z-10 h-10 w-full" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden>
+        <svg className="absolute inset-x-0 bottom-0 -z-10 h-5 w-full" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden>
           <path d="M0 44 C 220 12, 420 64, 640 36 S 1020 8, 1200 34 V64 H0Z" fill="#20a99c" fillOpacity=".28" />
           <path d="M0 54 C 260 34, 460 70, 700 50 S 1040 28, 1200 46 V64 H0Z" fill="#fff" fillOpacity=".95" />
         </svg>
-        <div className="mx-auto max-w-[1500px] px-4 pt-3 pb-11 lg:px-8">
-          <nav aria-label="Ruta de navegación" className="text-sm text-white/75">
+        <div className="mx-auto max-w-[1500px] px-4 pt-2 pb-6 lg:px-8">
+          <nav aria-label="Ruta de navegación" className="text-xs text-white/75">
             <ol className="flex flex-wrap gap-1">
               <li><Link to="/" className="hover:text-white">Inicio</Link></li>
               {crumbs?.map((c) => <li key={c.to} className="before:mx-1 before:content-['/']"><Link to={c.to} className="hover:text-white">{c.label}</Link></li>)}
               <li className="before:mx-1 before:content-['/']" aria-current="page">{title}</li>
             </ol>
           </nav>
-          <h1 className="mt-1 text-2xl leading-tight font-extrabold md:text-[1.75rem]">{title}</h1>
-          {intro && <div className="max-w-4xl text-sm text-white/90 [&_*]:text-white/90">{intro}</div>}
+          <h1 className="text-xl leading-tight font-extrabold md:text-2xl">{title}</h1>
+          {intro && <div className="line-clamp-1 max-w-5xl text-sm text-white/85 [&_*]:text-white/85">{intro}</div>}
         </div>
       </section>
-      <div className="mx-auto max-w-[1500px] px-4 py-5 lg:px-8">{children}</div>
+      <div className="mx-auto max-w-[1500px] px-4 py-4 lg:px-8">{children}</div>
     </div>
   );
 }
