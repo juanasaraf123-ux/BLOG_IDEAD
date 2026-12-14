@@ -85,7 +85,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
   },
   carrusel: {
     icon: 'image',
-    title: 'Carrusel del inicio', description: 'Imágenes grandes que rotan arriba en el inicio del portal. Use imágenes horizontales de 1600 × 800 px aproximadamente. Las que estén activas se muestran en el orden indicado.', endpoint: 'hero-slides', entity: 'HeroSlide', editPermission: ['content.site'],
+    title: 'Carrusel del inicio', description: 'Imágenes grandes que rotan arriba en el inicio. El portal muestra máximo 6, en el orden indicado. Para quitar una: ábrala y use «Eliminar», o desmarque «Se muestra en el portal» para guardarla sin mostrarla. Use imágenes horizontales de unos 1600 × 800 px.', endpoint: 'hero-slides', entity: 'HeroSlide', editPermission: ['content.site'],
     fields: [
       { name: 'title', label: 'Título (texto alternativo)', type: 'text', required: true, full: true },
       { name: 'subtitle', label: 'Subtítulo', type: 'text', full: true },

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../../shared/icons';
 import { useSite } from '../site';
@@ -8,26 +9,26 @@ export function Logo() {
   const site = useSite();
   return (
     <Link to="/" className="flex shrink-0 items-center" aria-label="Inicio — Instituto de Educación a Distancia, Universidad del Tolima">
-      <img src={site?.settings.logo_url ?? '/img/logo-ut-idead.svg'} alt="Universidad del Tolima · Conocimiento que transforma · Instituto de Educación a Distancia" className="h-9 w-auto xl:h-10" />
+      <img src={site?.settings.logo_url ?? '/img/logo-ut-idead.svg'} alt="Universidad del Tolima · Conocimiento que transforma · Instituto de Educación a Distancia" className="h-8 w-auto xl:h-10" />
     </Link>
   );
 }
 
-const NAV = [
-  { to: '/', label: 'Inicio', end: true, icon: 'home' },
-  { to: '/cat', label: 'CAT' },
-  { to: '/programas', label: 'Programas' },
-  { to: '/actividades', label: 'Actividades' },
-  { to: '/proyectos', label: 'Proyectos' },
-  { to: '/noticias', label: 'Noticias' },
-  { to: '/multimedia', label: 'Multimedia' },
+const NAV: { to: string; label: string; end?: boolean; icon?: string; mIcon: string }[] = [
+  { to: '/', label: 'Inicio', end: true, icon: 'home', mIcon: 'home' },
+  { to: '/cat', label: 'CAT', mIcon: 'building' },
+  { to: '/programas', label: 'Programas', mIcon: 'graduation' },
+  { to: '/actividades', label: 'Actividades', mIcon: 'calendar' },
+  { to: '/proyectos', label: 'Proyectos', mIcon: 'project' },
+  { to: '/noticias', label: 'Noticias', mIcon: 'book' },
+  { to: '/multimedia', label: 'Multimedia', mIcon: 'image' },
 ];
 const NAV_END = [
-  { to: '/sobre-idead', label: 'Sobre IDEAD' },
+  { to: '/sobre-idead', label: 'Sobre IDEAD', mIcon: 'info' },
 ];
 
 const pill = (active: boolean) =>
-  `flex items-center gap-1.5 rounded-full px-2 py-1 text-[0.82rem] font-semibold 2xl:px-2.5 2xl:text-[0.87rem] whitespace-nowrap transition ${active ? 'bg-ut-red text-white shadow-md shadow-ut-red/25' : 'text-[#4a4f55] hover:bg-ut-red-50 hover:text-ut-red'}`;
+  `flex items-center gap-1.5 rounded-full px-1.5 py-1 text-[0.8rem] font-semibold xl:px-2 xl:text-[0.84rem] 2xl:px-2.5 2xl:text-[0.87rem] whitespace-nowrap transition ${active ? 'bg-ut-red text-white shadow-md shadow-ut-red/25' : 'text-[#4a4f55] hover:bg-ut-red-50 hover:text-ut-red'}`;
 
 function StatsMenu({ onNavigate }: { onNavigate?: () => void }) {
   const site = useSite();
@@ -47,7 +48,7 @@ function StatsMenu({ onNavigate }: { onNavigate?: () => void }) {
         Estadísticas <Icon name="chevronDown" className={`transition ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="fade-in z-40 mt-1 w-full rounded-xl border border-line bg-white p-2 shadow-xl xl:absolute xl:left-1/2 xl:w-[34rem] xl:-translate-x-1/2">
+        <div className="fade-in z-40 mt-1 w-full rounded-xl border border-line bg-white p-2 shadow-xl lg:absolute lg:left-1/2 lg:w-[34rem] lg:-translate-x-1/2">
           <Link to="/estadisticas" onClick={onNavigate} className="mb-1 block rounded-lg px-3 py-2 font-semibold text-ut-red hover:bg-ut-red-50">Todos los indicadores →</Link>
           <ul className="grid gap-0.5 sm:grid-cols-2">
             {site?.modules.map((m) => (
@@ -101,44 +102,74 @@ function SearchToggle() {
   );
 }
 
-/** Encabezado en una sola fila: logo, menú, buscador desplegable e ingreso al panel. */
+/** Encabezado en una sola fila: logo, menú, buscador desplegable e ingreso al panel. En pantallas pequeñas, menú lateral. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open]);
   const navLink = ({ isActive }: { isActive: boolean }) => pill(isActive);
-  const items = (onNavigate?: () => void) => (
-    <>
-      {NAV.map((n) => <li key={n.to}><NavLink to={n.to} end={n.end} className={navLink}>{n.icon && <Icon name={n.icon} />}{n.label}</NavLink></li>)}
-      <StatsMenu onNavigate={onNavigate} />
-      {NAV_END.map((n) => <li key={n.to}><NavLink to={n.to} className={navLink}>{n.label}</NavLink></li>)}
-    </>
-  );
+  const drawerLink = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[0.95rem] font-semibold transition ${isActive ? 'bg-ut-red text-white shadow-md shadow-ut-red/30' : 'text-ink hover:bg-ut-red-50 hover:text-ut-red'}`;
+  const drawerIcon = (icon: string) => <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ut-red-50 text-lg text-ut-red group-[.active]:bg-white/20 group-[.active]:text-white"><Icon name={icon} /></span>;
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-white/90 shadow-[0_6px_20px_-14px_rgba(120,20,20,0.35)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-1.5 lg:px-6">
+      <div className="mx-auto flex max-w-[1600px] items-center gap-2 px-4 py-1.5 lg:px-5">
         <Logo />
-        <nav aria-label="Menú principal" className="ml-auto hidden xl:block">
-          <ul className="flex items-center gap-0.5">{items()}</ul>
+        <nav aria-label="Menú principal" className="ml-auto hidden lg:block">
+          <ul className="flex items-center gap-0.5">
+            {NAV.map((n) => (
+              <li key={n.to}><NavLink to={n.to} end={n.end} className={navLink} title={n.label}>{n.icon && <Icon name={n.icon} />}<span className={n.icon ? 'hidden xl:inline' : ''}>{n.label}</span></NavLink></li>
+            ))}
+            <StatsMenu />
+            {NAV_END.map((n) => <li key={n.to}><NavLink to={n.to} className={navLink}>{n.label}</NavLink></li>)}
+          </ul>
         </nav>
-        <div className="ml-auto hidden items-center gap-1.5 xl:ml-1 xl:flex">
+        <div className="ml-auto hidden items-center gap-1.5 lg:ml-1 lg:flex">
           <SearchToggle />
-          <a href="/admin/" className="flex shrink-0 items-center gap-1.5 rounded-full bg-ut-red px-3 py-1.5 text-sm font-bold text-white shadow-md shadow-ut-red/25 hover:bg-ut-red-dark" title="Iniciar sesión — acceso para funcionarios autorizados">
-            <Icon name="user" className="text-base" /><span>Iniciar Sesión</span>
+          <a href="/admin/" className="flex shrink-0 items-center gap-1.5 rounded-full bg-ut-red px-2.5 py-1.5 text-sm font-bold text-white shadow-md shadow-ut-red/25 hover:bg-ut-red-dark xl:px-3" title="Iniciar sesión — acceso para funcionarios autorizados">
+            <Icon name="user" className="text-base" /><span className="hidden xl:inline">Iniciar Sesión</span><span className="sr-only xl:hidden">Iniciar sesión</span>
           </a>
         </div>
-        <button className="ml-auto rounded-lg p-2 text-2xl text-ink xl:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen((o) => !o)}>
-          <Icon name={open ? 'close' : 'menu'} />
+        <button className="ml-auto grid h-10 w-10 place-items-center rounded-full bg-ut-red-50 text-2xl text-ut-red lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label="Abrir menú" onClick={() => setOpen(true)}>
+          <Icon name="menu" />
         </button>
       </div>
-      {open && (
-        <div id="mobile-menu" className="fade-in max-h-[80vh] overflow-y-auto border-t border-line bg-white px-4 pb-6 xl:hidden">
-          <SearchBox className="my-3 flex" />
-          <nav aria-label="Menú principal móvil">
-            <ul className="space-y-1">{items(() => setOpen(false))}</ul>
-          </nav>
-          <a href="/admin/" className="mt-4 inline-flex items-center gap-2 rounded-full bg-ut-red px-4 py-2 text-sm font-bold text-white"><Icon name="user" /> Iniciar Sesión</a>
-        </div>
+      {open && createPortal(
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
+          <div className="fade-in absolute inset-0 bg-[#2b1416]/45 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
+          <aside id="mobile-menu" className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-y-auto rounded-l-[1.75rem] bg-white shadow-2xl">
+            <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-ut-red to-ut-red-dark px-5 pt-5 pb-5 text-white">
+              <span className="absolute -top-12 -right-10 h-36 w-36 rounded-full border-[18px] border-white/10" aria-hidden />
+              <div className="relative flex items-start justify-between gap-3">
+                <img src="/img/logo-ut-idead-blanco.svg" alt="Universidad del Tolima · Instituto de Educación a Distancia" className="h-10 w-auto" />
+                <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar menú" autoFocus className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 text-xl hover:bg-white/25"><Icon name="close" /></button>
+              </div>
+              <div className="relative mt-4 rounded-full bg-white p-0.5 text-ink"><SearchBox className="flex border-0 shadow-none" /></div>
+            </div>
+            <nav aria-label="Menú principal móvil" className="flex-1 px-3 py-3">
+              <ul className="space-y-1">
+                {[...NAV, { to: '/estadisticas', label: 'Estadísticas', mIcon: 'chart' }, ...NAV_END].map((n) => (
+                  <li key={n.to}>
+                    <NavLink to={n.to} end={n.to === '/'} className={(st) => `group ${st.isActive ? 'active' : ''} ${drawerLink(st)}`}>
+                      {drawerIcon(n.mIcon)}{n.label}<Icon name="chevronRight" className="ml-auto text-base opacity-50" />
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="shrink-0 border-t border-line p-4">
+              <a href="/admin/" className="flex items-center justify-center gap-2 rounded-2xl bg-ut-red px-4 py-3 text-sm font-bold text-white shadow-md shadow-ut-red/30 hover:bg-ut-red-dark"><Icon name="user" /> Iniciar Sesión</a>
+            </div>
+          </aside>
+        </div>,
+        document.body,
       )}
     </header>
   );

@@ -97,3 +97,34 @@ export function NewsPost({ n }: { n: NewsCard }) {
     </article>
   );
 }
+
+/** Carrusel de la tarjeta «Noticias Destacadas» del inicio: una diapositiva por noticia (su portada y título). */
+export function NewsSlider({ news }: { news: NewsCard[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  const slides = news.filter((n) => n.images?.[0] ?? n.image_url).slice(0, 5);
+  if (!slides.length) return null;
+  const go = (k: number) => { const el = ref.current; if (el) el.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, k)) * el.clientWidth, behavior: 'smooth' }); };
+  return (
+    <div className="group/ns relative h-full" role="region" aria-roledescription="carrusel" aria-label="Noticias destacadas">
+      <div ref={ref} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {slides.map((n) => (
+          <Link key={n.slug} to={`/noticias/${n.slug}`} className="relative h-full w-full shrink-0 snap-center" title={n.title}>
+            <img src={n.images?.[0] ?? n.image_url!} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2 pt-6 pb-5 text-[0.68rem] leading-tight font-semibold text-white"><span className="line-clamp-2">{n.title}</span></span>
+          </Link>
+        ))}
+      </div>
+      {slides.length > 1 && (
+        <>
+          {i > 0 && <button type="button" onClick={() => go(i - 1)} aria-label="Noticia anterior" className="absolute top-1/2 left-1 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-xs text-ink shadow"><Icon name="chevronLeft" /></button>}
+          {i < slides.length - 1 && <button type="button" onClick={() => go(i + 1)} aria-label="Noticia siguiente" className="absolute top-1/2 right-1 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-xs text-ink shadow"><Icon name="chevronRight" /></button>}
+          <div className="absolute inset-x-0 bottom-1.5 flex justify-center gap-1">
+            {slides.map((_, k) => <button key={k} type="button" onClick={() => go(k)} aria-label={`Noticia ${k + 1}`} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`} />)}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

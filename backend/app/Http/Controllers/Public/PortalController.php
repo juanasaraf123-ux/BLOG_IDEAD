@@ -189,14 +189,14 @@ class PortalController extends Controller
             $slides = $this->demo(HeroSlide::query())->with('image')->where('is_active', true)
                 ->where(fn ($w) => $w->whereNull('starts_on')->orWhere('starts_on', '<=', now()->toDateString()))
                 ->where(fn ($w) => $w->whereNull('ends_on')->orWhere('ends_on', '>=', now()->toDateString()))
-                ->orderBy('sort')->get()->map(fn ($s) => [
+                ->orderBy('sort')->limit(6)->get()->map(fn ($s) => [
                     'title' => $s->title, 'subtitle' => $s->subtitle, 'image_url' => $s->image?->url, 'link_url' => $s->link_url, 'is_demo' => $s->is_demo,
                 ]);
     
             return [
                 'highlights' => $highlights,
                 'slides' => $slides,
-                'news' => $this->newsQuery()->orderByDesc('is_featured')->orderByDesc('publish_at')->limit(3)->get()->map(fn ($n) => $this->newsCard($n)),
+                'news' => $this->newsQuery()->orderByDesc('is_featured')->orderByDesc('publish_at')->limit(5)->get()->map(fn ($n) => $this->newsCard($n)),
                 'events' => $this->published(Event::query())->with('cat:id,name')->where('starts_at', '>=', now()->startOfDay())->orderBy('starts_at')->limit(3)->get()->map(fn ($e) => $this->eventCard($e)),
                 'team' => TeamUnit::where('is_active', true)->orderBy('sort')->get(),
                 'cats' => $this->catSummaries(),
