@@ -3,12 +3,15 @@ chcp 65001 >nul
 title Portal IDEAD - prueba local
 cd /d "%~dp0"
 
+rem Busca el PHP de Laragon o XAMPP aunque no este configurado en el sistema.
+call :buscarphp
 where php >nul 2>nul
 if errorlevel 1 (
   echo.
   echo  No se encontro PHP en este computador.
-  echo  Instale Laragon, desde https://laragon.org/download/ y vuelva a abrir este archivo.
-  echo  Si ya lo instalo, abra Laragon, menu "Tools" ^> "Path" ^> "Add Laragon to Path" y reinicie el equipo.
+  echo  1. Instale Laragon desde https://laragon.org/download/ - version Full.
+  echo  2. Abralo una vez y cierrelo.
+  echo  3. Vuelva a abrir este archivo INICIAR-PORTAL.bat
   echo.
   pause
   exit /b 1
@@ -72,3 +75,11 @@ echo  El portal se detuvo. Si aparece un error arriba, copielo y envielo para re
 echo  (Si dice que el puerto 8000 esta ocupado, cierre las otras ventanas negras del portal o reinicie el equipo.)
 echo.
 pause
+exit /b 0
+
+:buscarphp
+if exist "C:\xampp\php\php.exe" set "PATH=C:\xampp\php;%PATH%"
+for /d %%D in ("C:\laragon\bin\php\php-*" "D:\laragon\bin\php\php-*" "%USERPROFILE%\laragon\bin\php\php-*") do (
+  if exist "%%~D\php.exe" set "PATH=%%~D;%PATH%"
+)
+exit /b 0
