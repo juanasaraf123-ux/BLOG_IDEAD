@@ -49,6 +49,18 @@ if not exist "backend\vendor\autoload.php" (
   exit /b 1
 )
 
+rem Si otra copia del portal sigue encendida en el puerto 8000, el navegador mostraria la version vieja.
+netstat -ano | findstr /c:"127.0.0.1:8000 " /c:"0.0.0.0:8000 " | findstr /i "LISTENING ESCUCHANDO" >nul
+if not errorlevel 1 (
+  echo.
+  echo  Ya hay un portal encendido en este computador, probablemente una version anterior.
+  echo  Cierre las otras ventanas negras del portal, o reinicie el computador,
+  echo  y vuelva a abrir este archivo.
+  echo.
+  pause
+  exit /b 1
+)
+
 cd backend
 if not exist "public\storage" php artisan storage:link >nul 2>nul
 
@@ -69,7 +81,7 @@ echo    Encendiendo el portal... el navegador se abrira en unos segundos.
 echo.
 rem Abre el navegador cuando el portal ya responde (espera hasta 30 segundos).
 start "" /b powershell -NoProfile -Command "for($i=0;$i -lt 30;$i++){try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/up -TimeoutSec 2 | Out-Null; break}catch{Start-Sleep 1}}; Start-Process 'http://127.0.0.1:8000'"
-php artisan serve --host=127.0.0.1 --port=8000
+php artisan serve --host=127.0.0.1 --port=8000 --tries=1
 echo.
 echo  El portal se detuvo. Si aparece un error arriba, copielo y envielo para revisarlo.
 echo  (Si dice que el puerto 8000 esta ocupado, cierre las otras ventanas negras del portal o reinicie el equipo.)
