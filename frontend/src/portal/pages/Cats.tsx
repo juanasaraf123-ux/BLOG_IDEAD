@@ -126,16 +126,16 @@ export function CatDetail() {
       {/* Encabezado: nombre, lugar, estado y cifras clave */}
       <header className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-ut-red via-[#b3161f] to-ut-red-dark text-white shadow-[0_18px_40px_-20px_rgb(149_21_29/0.7)]">
         <span className="pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full bg-white/[0.07]" aria-hidden />
-        <div className="relative grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_auto] md:p-8">
+        <div className="relative grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:p-6">
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm text-white/85"><Icon name="pin" /> {place}
               <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold">{label(c.status)}</span>{c.is_demo && <DemoBadge />}</p>
-            <h1 className="mt-1 text-3xl font-extrabold md:text-[2.6rem]">{c.name}</h1>
+            <h1 className="text-2xl font-extrabold md:text-[1.9rem]">{c.name}</h1>
             {keyFigures.length > 0 && (
-              <ul className="mt-5 flex flex-wrap gap-3">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {keyFigures.map((f) => (
-                  <li key={f.code} className="min-w-[9rem] rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-white/25 backdrop-blur">
-                    <p className="text-2xl leading-none font-extrabold tabular-nums">{fmtValue(f.value, f.value_type)}</p>
+                  <li key={f.code} className="min-w-[8rem] rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/25 backdrop-blur">
+                    <p className="text-xl leading-none font-extrabold tabular-nums">{fmtValue(f.value, f.value_type)}</p>
                     <p className="mt-1 text-xs leading-tight text-white/85">{f.name}</p>
                     <p className="text-[0.65rem] text-white/65">{f.period}</p>
                   </li>
@@ -143,7 +143,7 @@ export function CatDetail() {
               </ul>
             )}
           </div>
-          <div className="hidden w-40 self-center rounded-2xl bg-white/95 p-2 shadow-lg md:block [&_figcaption]:hidden">
+          <div className="hidden w-28 self-center rounded-xl bg-white/95 p-1.5 shadow-lg md:block [&_figcaption]:hidden">
             {c.photo_url ? <img src={c.photo_url} alt={`Fotografía del ${c.name}`} className="aspect-square w-full rounded-xl object-cover" /> : (
               <ColombiaMap title={`Ubicación del ${c.name} en el departamento de ${c.municipality.department.name}`} values={{ [c.municipality.department.code]: 1 }} selected={c.municipality.department.code} />
             )}
@@ -153,9 +153,9 @@ export function CatDetail() {
 
       {/* Contacto en tarjetas pequeñas */}
       {contact.length > 0 && (
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {contact.map(([icon, l, v]) => (
-            <li key={l} className="flex gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm">
+            <li key={l} className="flex gap-3 rounded-xl border border-line bg-white p-3 shadow-sm">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ut-red-50 text-xl text-ut-red"><Icon name={icon} /></span>
               <span className="min-w-0 text-sm"><span className="block font-bold text-ink">{l}</span>
                 {icon === 'mail' ? <a href={`mailto:${v}`} className="break-words text-ut-red underline">{v}</a> : <span className="block text-muted">{v}</span>}</span>
@@ -167,7 +167,7 @@ export function CatDetail() {
 
       {/* Pestañas: solo las secciones con información */}
       {visible.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-5">
           <div role="tablist" aria-label="Información del CAT" className="flex gap-1 overflow-x-auto border-b border-line">
             {visible.map((t) => (
               <button key={t.key} role="tab" type="button" aria-selected={active === t.key} onClick={() => setTab(t.key)}
@@ -176,7 +176,7 @@ export function CatDetail() {
               </button>
             ))}
           </div>
-          <div role="tabpanel" className="pt-6">
+          <div role="tabpanel" className="pt-4">
             {active === 'historia' && story && (
               <div className="max-w-3xl">
                 <div className="prose-idead" dangerouslySetInnerHTML={{ __html: fullHistory ? c.history : story.preview }} />

@@ -58,15 +58,6 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
 
 const isActive = (to: string, pathname: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(to + '/'));
 
-/** Logotipo oficial (configurable desde el panel) igual que en el portal público. */
-function useLogo() {
-  const [logo, setLogo] = useState('/img/logo-ut-temporal.png');
-  useEffect(() => {
-    fetch('/api/public/v1/site', { headers: { Accept: 'application/json' } }).then((r) => r.json()).then((s) => s?.settings?.logo_url && setLogo(s.settings.logo_url)).catch(() => {});
-  }, []);
-  return logo;
-}
-
 const PENDING_TEXT: Record<string, [string, string]> = {
   lotes_por_revisar: ['Cargas de indicadores por revisar', '/cargas'], lotes_por_publicar: ['Cargas aprobadas por publicar', '/cargas'],
   mis_lotes_devueltos: ['Mis cargas devueltas para corregir', '/cargas'], mis_borradores: ['Mis cargas en borrador', '/cargas'],
@@ -114,7 +105,6 @@ function Shell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('idead.sidebar') === 'min');
   useEffect(() => { localStorage.setItem('idead.sidebar', collapsed ? 'min' : 'full'); }, [collapsed]);
   const { pathname } = useLocation();
-  const logo = useLogo();
   const [pending, setPending] = useState<Record<string, number>>({});
   useEffect(() => { admin.get<{ pending: Record<string, number> }>('dashboard').then((d) => setPending(d.pending ?? {})).catch(() => {}); }, [pathname]);
   const allowed = (i: Item) => i.perms.length === 0 || can(...i.perms);
@@ -176,8 +166,7 @@ function Shell({ children }: { children: ReactNode }) {
           <circle cx="250" cy="40" r="60" stroke="#fff" strokeOpacity=".06" strokeWidth="16" fill="none" />
         </svg>
         <NavLink to="/" className={`relative flex items-center gap-3 py-5 ${mini ? 'justify-center' : ''}`} aria-label="Inicio del panel">
-          <span className="shrink-0 rounded-2xl bg-white p-1.5 shadow-lg"><img src={logo} alt="" className={mini ? 'h-8 w-auto' : 'h-10 w-auto'} /></span>
-          {!mini && <span className="leading-tight"><span className="font-display block text-[0.95rem] font-extrabold">Universidad del Tolima</span><span className="mt-0.5 inline-block rounded-md bg-white/15 px-1.5 py-0.5 text-[0.7rem] font-bold tracking-[0.18em]">IDEAD</span></span>}
+          <img src={mini ? '/img/logo-ut-simbolo-blanco.svg' : '/img/logo-ut-idead-blanco.svg'} alt="Universidad del Tolima · Instituto de Educación a Distancia" className={mini ? 'h-11 w-auto' : 'h-11 w-auto max-w-full'} />
         </NavLink>
         <div className="relative mb-5 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
         <div className="relative">{nav}</div>

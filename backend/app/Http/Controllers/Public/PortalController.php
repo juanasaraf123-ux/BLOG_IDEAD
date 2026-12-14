@@ -406,7 +406,7 @@ class PortalController extends Controller
 
     public function programs(Request $request)
     {
-        $q = $this->publishedEntity(Program::query())->with(['level', 'area'])->orderBy('name');
+        $q = $this->publishedEntity(Program::query())->with(['level', 'area', 'cover'])->orderBy('name');
         foreach (['level_id', 'area_id', 'status'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
@@ -417,16 +417,17 @@ class PortalController extends Controller
         }
 
         return $q->get()->map(fn ($p) => $p->only(['id', 'slug', 'name', 'snies_code', 'modality', 'duration_semesters', 'credits', 'status', 'qualified_registry_until', 'accreditation_until', 'is_demo']) + [
-            'level' => $p->level?->name, 'cycle' => $p->level?->cycle, 'area' => $p->area?->name,
+            'level' => $p->level?->name, 'cycle' => $p->level?->cycle, 'area' => $p->area?->name, 'cover_url' => $p->cover?->url,
             'cats_count' => $p->offerings()->distinct('cat_id')->count('cat_id'),
         ]);
     }
 
     public function program(string $slug)
     {
-        $p = $this->publishedEntity(Program::query())->with(['level', 'area'])->where('slug', $slug)->firstOrFail();
+        $p = $this->publishedEntity(Program::query())->with(['level', 'area', 'cover'])->where('slug', $slug)->firstOrFail();
         $data = $p->toArray();
-        unset($data['dependency_id']);
+        $data['cover_url'] = $p->cover?->url;
+        unset($data['dependency_id'], $data['cover']);
         $data['offerings'] = ProgramOffering::with(['cat.municipality.department', 'period'])->where('program_id', $p->id)
             ->whereHas('cat', fn ($c) => $this->publishedEntity($c))->get()
             ->sortByDesc(fn ($o) => $o->period->year * 10 + $o->period->term)->values()
@@ -588,6 +589,7 @@ class PortalController extends Controller
 
         return $q->get()->map(fn ($p) => $p->only(['id', 'slug', 'code', 'name', 'objective', 'investment_line', 'status', 'location', 'approved_amount', 'executed_amount', 'progress_pct', 'beneficiaries_count', 'start_date', 'end_date', 'is_demo']) + [
             'cats' => $p->cats->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug, 'department' => $c->municipality->department->name, 'department_code' => $c->municipality->department->code]),
+            'cover_url' => $p->cover?->url,
         ]);
     }
 

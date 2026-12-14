@@ -53,10 +53,10 @@ export default function Home() {
           </>
         )}
 
-        <section aria-labelledby="modulos" className="mt-12 rounded-[1.5rem] border border-white bg-white/90 p-6 shadow-[0_10px_30px_-14px_rgba(120,20,20,0.3)] backdrop-blur md:p-8">
+        <section aria-labelledby="modulos" className="mt-8 rounded-[1.25rem] border border-white bg-white/90 p-5 shadow-[0_10px_30px_-14px_rgba(120,20,20,0.3)] backdrop-blur">
           <div className="mb-6 max-w-3xl">
-            <h2 id="modulos" className="text-2xl font-extrabold text-ut-red md:text-3xl">{site?.settings.hero_title ?? 'Información institucional del IDEAD'}</h2>
-            <p className="mt-2 text-lg text-muted">{site?.settings.hero_text} Cada cifra muestra su fuente, período y fecha de actualización.</p>
+            <h2 id="modulos" className="text-xl font-extrabold text-ut-red md:text-2xl">{site?.settings.hero_title ?? 'Información institucional del IDEAD'}</h2>
+            <p className="mt-1 text-muted">{site?.settings.hero_text} Cada cifra muestra su fuente, período y fecha de actualización.</p>
           </div>
           {mods.data ? <ModulesGrid modules={mods.data} /> : <Spinner />}
         </section>

@@ -23,6 +23,7 @@ class Program extends Model
     ];
 
     public function level() { return $this->belongsTo(EducationLevel::class, 'level_id'); }
+    public function cover() { return $this->belongsTo(StoredFile::class, 'cover_file_id'); }
     public function area() { return $this->belongsTo(KnowledgeArea::class, 'area_id'); }
     public function dependency() { return $this->belongsTo(Dependency::class); }
     public function offerings() { return $this->hasMany(ProgramOffering::class); }

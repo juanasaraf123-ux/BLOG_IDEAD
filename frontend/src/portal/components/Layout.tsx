@@ -3,15 +3,12 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../../shared/icons';
 import { useSite } from '../site';
 
-/** Logotipo: archivo oficial cargado desde el panel; mientras tanto, versión temporal extraída del boceto. */
+/** Logotipo oficial UT · IDEAD (vectorial). Si se carga otro desde Configuración, se usa ese. */
 export function Logo() {
   const site = useSite();
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Inicio — IDEAD, Universidad del Tolima">
-      <img src={site?.settings.logo_url ?? '/img/logo-ut-temporal.png'} alt="Universidad del Tolima — Conocimiento que transforma" className="h-11 w-auto md:h-12" />
-      <span className="hidden shrink-0 border-l border-gray-300 pl-3 text-[0.72rem] leading-tight font-medium whitespace-nowrap text-ink uppercase sm:block md:text-[0.78rem]">
-        Instituto de<br />Educación<br />a Distancia
-      </span>
+    <Link to="/" className="flex shrink-0 items-center" aria-label="Inicio — Instituto de Educación a Distancia, Universidad del Tolima">
+      <img src={site?.settings.logo_url ?? '/img/logo-ut-idead.svg'} alt="Universidad del Tolima · Conocimiento que transforma · Instituto de Educación a Distancia" className="h-10 w-auto sm:h-12" />
     </Link>
   );
 }
@@ -163,14 +160,7 @@ export function Footer() {
     <footer className="mt-16 text-white">
       <div className="bg-gradient-to-r from-ut-red-dark via-ut-red to-ut-red-dark">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-4 px-4 py-5 lg:px-8">
-          <div className="flex items-center gap-4">
-            <span className="rounded-lg bg-white px-2 py-1"><img src={s?.logo_url ?? '/img/logo-ut-temporal.png'} alt="" className="h-9 w-auto" /></span>
-            <p className="flex flex-wrap items-center gap-x-3 text-sm leading-tight">
-              <strong className="text-base font-extrabold">{s?.university_name ?? 'Universidad del Tolima'}</strong>
-              <span aria-hidden className="text-white/50">|</span>
-              <span className="text-white/90">{s?.site_name ?? 'Instituto de Educación a Distancia - IDEAD'}</span>
-            </p>
-          </div>
+          <img src="/img/logo-ut-idead-blanco.svg" alt={`${s?.university_name ?? 'Universidad del Tolima'} · ${s?.site_name ?? 'Instituto de Educación a Distancia'}`} className="h-11 w-auto" />
           <nav aria-label="Enlaces del pie de página" className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold lg:ml-auto">
             <Link to={hasPage('contacto') ? '/pagina/contacto' : '/sobre-idead'} className="hover:underline">Contáctanos</Link>
             {hasPage('preguntas-frecuentes') && <>{sep}<Link to="/pagina/preguntas-frecuentes" className="hover:underline">Preguntas Frecuentes</Link></>}
@@ -200,19 +190,30 @@ export function Footer() {
   );
 }
 
+/** Página interna: banda roja compacta (ruta, título e introducción, igual que PageHero) y el contenido debajo. */
 export function PageShell({ title, intro, children, crumbs }: { title: string; intro?: ReactNode; children: ReactNode; crumbs?: { to: string; label: string }[] }) {
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
-      <nav aria-label="Ruta de navegación" className="mb-3 text-sm text-muted">
-        <ol className="flex flex-wrap gap-1">
-          <li><Link to="/" className="hover:text-ut-red">Inicio</Link></li>
-          {crumbs?.map((c) => <li key={c.to} className="before:mx-1 before:content-['/']"><Link to={c.to} className="hover:text-ut-red">{c.label}</Link></li>)}
-          <li className="before:mx-1 before:content-['/']" aria-current="page">{title}</li>
-        </ol>
-      </nav>
-      <h1 className="text-3xl font-extrabold text-ut-red md:text-4xl">{title}</h1>
-      {intro && <div className="mt-3 max-w-4xl text-lg text-muted">{intro}</div>}
-      <div className="mt-8">{children}</div>
+    <div>
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-ut-red via-[#b3161f] to-ut-red-dark text-white">
+        <span className="absolute -top-28 -left-20 -z-10 h-72 w-72 rounded-full bg-white/[0.07]" aria-hidden />
+        <span className="absolute -right-16 -bottom-32 -z-10 h-80 w-80 rounded-full border-[36px] border-white/[0.07]" aria-hidden />
+        <svg className="absolute inset-x-0 bottom-0 -z-10 h-10 w-full" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 44 C 220 12, 420 64, 640 36 S 1020 8, 1200 34 V64 H0Z" fill="#20a99c" fillOpacity=".28" />
+          <path d="M0 54 C 260 34, 460 70, 700 50 S 1040 28, 1200 46 V64 H0Z" fill="#fff" fillOpacity=".95" />
+        </svg>
+        <div className="mx-auto max-w-[1500px] px-4 pt-3 pb-11 lg:px-8">
+          <nav aria-label="Ruta de navegación" className="text-sm text-white/75">
+            <ol className="flex flex-wrap gap-1">
+              <li><Link to="/" className="hover:text-white">Inicio</Link></li>
+              {crumbs?.map((c) => <li key={c.to} className="before:mx-1 before:content-['/']"><Link to={c.to} className="hover:text-white">{c.label}</Link></li>)}
+              <li className="before:mx-1 before:content-['/']" aria-current="page">{title}</li>
+            </ol>
+          </nav>
+          <h1 className="mt-1 text-2xl leading-tight font-extrabold md:text-[1.75rem]">{title}</h1>
+          {intro && <div className="max-w-4xl text-sm text-white/90 [&_*]:text-white/90">{intro}</div>}
+        </div>
+      </section>
+      <div className="mx-auto max-w-[1500px] px-4 py-5 lg:px-8">{children}</div>
     </div>
   );
 }

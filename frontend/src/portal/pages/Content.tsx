@@ -75,18 +75,18 @@ export function Programs() {
           {levels.map((l) => <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l} className={heroChip(level === l)}>{l}</button>)}
         </div>
       </PageHero>
-      <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
+      <div className="mx-auto max-w-[1500px] px-4 py-5 lg:px-8">
         {loading && <Spinner />}
         {error && <ErrorBox message={error} />}
         {!loading && rows.length === 0 && <Pending text="No hay programas con estos filtros." />}
-        <div className="space-y-12">
+        <div className="space-y-8">
           {groups.map((g) => {
             const st = levelStyle(g);
             const list = rows.filter((p) => (p.level ?? 'Otros') === g);
             return (
               <section key={g} aria-labelledby={`nivel-${g}`}>
-                <h2 id={`nivel-${g}`} className="mb-5 flex items-center gap-3 text-xl font-extrabold text-ink">
-                  <span className={`grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br text-xl text-white shadow-md ${st.bar}`}><Icon name={st.icon} /></span>
+                <h2 id={`nivel-${g}`} className="mb-3 flex items-center gap-3 text-lg font-extrabold text-ink">
+                  <span className={`grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br text-base text-white shadow-md ${st.bar}`}><Icon name={st.icon} /></span>
                   {g}<span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${st.soft}`}>{list.length}</span>
                   <span className="h-px flex-1 bg-line" aria-hidden />
                 </h2>
@@ -94,19 +94,20 @@ export function Programs() {
                   {list.map((p) => (
                     <li key={p.slug}>
                       <Link to={`/programas/${p.slug}`} className={cardCls}>
-                        <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${st.bar}`}>
+                        <div className={`relative overflow-hidden bg-gradient-to-br ${st.bar} ${p.cover_url ? 'h-32' : 'h-20'}`}>
+                          {p.cover_url && <img src={p.cover_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
                           <span className="absolute -top-10 -right-8 h-32 w-32 rounded-full border-[16px] border-white/15" aria-hidden />
                           <span className="absolute -bottom-12 left-8 h-28 w-28 rounded-full bg-white/10" aria-hidden />
                           <Icon name={st.icon} className="absolute right-5 bottom-3 text-6xl text-white/25 transition group-hover:scale-110" />
                           <span className="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-ink capitalize shadow">{p.modality}</span>
                         </div>
                         <div className="flex flex-1 flex-col p-5">
-                          <p className="text-[1.1rem] leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name}</p>
-                          <ul className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                          <p className="leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name}</p>
+                          <ul className="mt-3 grid grid-cols-2 gap-2 text-xs">
                             <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">Duración</span><span className="font-bold text-ink">{p.duration_semesters ? `${p.duration_semesters} semestres` : 'Por confirmar'}</span></li>
                             <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">SNIES</span><span className="font-bold text-ink">{p.snies_code ?? 'Por confirmar'}</span></li>
                           </ul>
-                          <p className="mt-auto flex items-center justify-between pt-5 text-sm">
+                          <p className="mt-auto flex items-center justify-between pt-3 text-sm">
                             <span className="text-muted">{p.cats_count ? `En ${p.cats_count} CAT` : p.credits ? `${p.credits} créditos` : ''}</span>
                             <span className="inline-flex items-center gap-1 font-bold text-ut-red">Conocer <Icon name="arrowRight" className="transition group-hover:translate-x-1" /></span>
                           </p>
@@ -344,7 +345,7 @@ export function Events() {
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
+      <div className="mx-auto max-w-[1500px] px-4 py-5 lg:px-8">
         {loading && <Spinner />}
         {error && <ErrorBox message={error} />}
         {!loading && events.length === 0 && <Pending text={when === 'upcoming' ? 'No hay actividades programadas por ahora.' : 'No hay actividades realizadas registradas.'} />}
@@ -355,19 +356,19 @@ export function Events() {
               {featured && (() => {
                 const d = new Date(featured.starts_at); const n = daysUntil(featured.starts_at); const st = catStyle(featured.category);
                 return (
-                  <Link id={`ev-${featured.slug}`} to={`/actividades/${featured.slug}`} className={`group relative mb-10 block scroll-mt-28 overflow-hidden rounded-[1.75rem] bg-gradient-to-br p-6 text-white shadow-[0_24px_48px_-24px_rgb(120_20_30/0.8)] md:p-8 ${st.bar}`}>
+                  <Link id={`ev-${featured.slug}`} to={`/actividades/${featured.slug}`} className={`group relative mb-6 block scroll-mt-28 overflow-hidden rounded-[1.5rem] bg-gradient-to-br p-5 text-white shadow-[0_24px_48px_-24px_rgb(120_20_30/0.8)] ${st.bar}`}>
                     <span className="absolute -top-16 -right-10 h-56 w-56 rounded-full border-[26px] border-white/10" aria-hidden />
                     <Icon name={st.icon} className="absolute right-8 bottom-6 text-[7rem] text-white/10" aria-hidden />
                     <p className="relative text-xs font-bold tracking-[0.18em] text-white/80 uppercase">Próxima actividad</p>
                     <div className="relative mt-3 flex flex-wrap items-center gap-6">
-                      <time dateTime={featured.starts_at} className="grid h-28 w-28 shrink-0 place-items-center rounded-3xl bg-white text-center leading-none text-ink shadow-xl">
+                      <time dateTime={featured.starts_at} className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white text-center leading-none text-ink shadow-xl">
                         <span><span className="block text-xs font-bold text-muted uppercase">{d.toLocaleDateString('es-CO', { weekday: 'long' })}</span>
-                          <span className="block text-5xl font-extrabold text-ut-red">{d.getDate()}</span>
+                          <span className="block text-4xl font-extrabold text-ut-red">{d.getDate()}</span>
                           <span className="block text-sm font-bold uppercase">{d.toLocaleDateString('es-CO', { month: 'long' })}</span></span>
                       </time>
                       <div className="min-w-0 flex-1">
                         {featured.category && <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold capitalize ring-1 ring-white/30">{featured.category}</span>}
-                        <h2 className="mt-2 text-2xl leading-tight font-extrabold md:text-3xl">{featured.title}</h2>
+                        <h2 className="mt-1 text-xl leading-tight font-extrabold md:text-2xl">{featured.title}</h2>
                         <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/90">
                           <span className="inline-flex items-center gap-1.5"><Icon name="clock" />{timeRange(featured)}</span>
                           {featured.location && <span className="inline-flex items-center gap-1.5"><Icon name="pin" />{featured.location}</span>}
@@ -381,14 +382,14 @@ export function Events() {
                   </Link>
                 );
               })()}
-              <div className="space-y-10">
+              <div className="space-y-6">
                 {months.map((mk) => (
                   <section key={mk} aria-labelledby={`m-${mk}`}>
-                    <h2 id={`m-${mk}`} className="mb-4 flex items-center gap-3 text-lg font-extrabold text-ink first-letter:uppercase">
+                    <h2 id={`m-${mk}`} className="mb-3 flex items-center gap-3 font-extrabold text-ink first-letter:uppercase">
                       <span className="grid h-9 w-9 place-items-center rounded-xl bg-ut-red-50 text-ut-red"><Icon name="calendar" /></span>{monthName(mk)}
                       <span className="h-px flex-1 bg-line" aria-hidden />
                     </h2>
-                    <ol className="relative space-y-4 border-l-2 border-dashed border-ut-red/25 pl-6 sm:ml-4">
+                    <ol className="relative space-y-3 border-l-2 border-dashed border-ut-red/25 pl-6 sm:ml-4">
                       {rest.filter((e) => monthKey(e.starts_at) === mk).map((e) => {
                         const d = new Date(e.starts_at); const st = catStyle(e.category);
                         return (
@@ -397,12 +398,12 @@ export function Events() {
                             <Link to={`/actividades/${e.slug}`} className="group flex items-stretch overflow-hidden rounded-[1.25rem] border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl">
                               <time dateTime={e.starts_at} className={`flex w-24 shrink-0 flex-col items-center justify-center bg-gradient-to-b py-4 text-white ${st.bar}`}>
                                 <span className="text-xs font-semibold uppercase opacity-85">{d.toLocaleDateString('es-CO', { weekday: 'short' }).replace('.', '')}</span>
-                                <span className="text-4xl leading-none font-extrabold">{d.getDate()}</span>
+                                <span className="text-3xl leading-none font-extrabold">{d.getDate()}</span>
                                 <span className="text-xs font-bold uppercase">{d.toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')}</span>
                               </time>
-                              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 p-4">
+                              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3">
                                 {e.category && <span className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${st.chip}`}>{e.category}</span>}
-                                <h3 className="text-lg leading-snug font-bold text-ink group-hover:text-ut-red">{e.title}</h3>
+                                <h3 className="leading-snug font-bold text-ink group-hover:text-ut-red">{e.title}</h3>
                                 <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                                   <span className="inline-flex items-center gap-1.5"><Icon name="clock" className="text-ut-red" />{timeRange(e)}</span>
                                   {e.location && <span className="inline-flex items-center gap-1.5"><Icon name="pin" className="text-ut-red" />{e.location}</span>}
@@ -528,7 +529,7 @@ export function Projects() {
           {STATUS_ORDER.filter((s) => counts[s]).map((s) => <button key={s} type="button" onClick={() => setStatus(s)} aria-pressed={status === s} className={heroChip(status === s)}>{label(s)} · {counts[s]}</button>)}
         </div>
       </PageHero>
-      <div className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
+      <div className="mx-auto max-w-[1500px] px-4 py-5 lg:px-8">
         {loading && <Spinner />}
         {error && <ErrorBox message={error} />}
         {!loading && list.length === 0 && <Pending text="No hay proyectos publicados con estos filtros." />}
@@ -538,7 +539,8 @@ export function Projects() {
             return (
               <li key={p.slug}>
                 <Link to={`/proyectos/${p.slug}`} className={cardCls}>
-                  <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${st.bar}`}>
+                  <div className={`relative overflow-hidden bg-gradient-to-br ${st.bar} ${p.cover_url ? 'h-36' : 'h-28'}`}>
+                    {p.cover_url && <img src={p.cover_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
                     <span className="absolute -top-10 -right-8 h-36 w-36 rounded-full border-[18px] border-white/15" aria-hidden />
                     <Icon name={st.icon} className="absolute right-5 bottom-3 text-7xl text-white/25 transition group-hover:scale-110" />
                     <div className="absolute top-4 left-4 flex flex-wrap gap-2">
@@ -550,13 +552,13 @@ export function Projects() {
                     </div>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h2 className="text-[1.1rem] leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name}</h2>
+                    <h2 className="leading-snug font-extrabold text-ink group-hover:text-ut-red">{p.name}</h2>
                     <p className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Icon name="pin" className="shrink-0 text-ut-red" />{p.location}</p>
-                    <ul className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                    <ul className="mt-3 grid grid-cols-2 gap-2 text-xs">
                       <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">Inversión</span><span className="font-bold text-ink">{fmtCurrency(p.approved_amount)}</span></li>
                       <li className="rounded-xl bg-surface px-3 py-2"><span className="block text-muted">Beneficiarios</span><span className="font-bold text-ink">{p.beneficiaries_count ? fmtNumber(p.beneficiaries_count, 0) : 'Por confirmar'}</span></li>
                     </ul>
-                    <p className="mt-auto flex items-center justify-between pt-5 text-sm">
+                    <p className="mt-auto flex items-center justify-between pt-3 text-sm">
                       <span className="text-muted">{p.end_date ? `Hasta ${fmtDate(p.end_date)}` : ''}</span>
                       <span className="inline-flex items-center gap-1 font-bold text-ut-red">Ver proyecto <Icon name="arrowRight" className="transition group-hover:translate-x-1" /></span>
                     </p>

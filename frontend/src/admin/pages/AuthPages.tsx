@@ -16,8 +16,7 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
           <div className="h-1.5 bg-gradient-to-r from-ut-red via-[#e0242e] to-idead-teal" aria-hidden />
           <div className="px-8 pt-8 pb-7 md:px-10">
             <div className="flex flex-col items-center text-center">
-              <img src="/img/logo-ut-temporal.png" alt="Universidad del Tolima — Conocimiento que transforma" className="h-16 w-auto" />
-              <p className="mt-3 text-[0.68rem] font-bold tracking-[0.16em] text-muted uppercase">Instituto de Educación a Distancia</p>
+              <img src="/img/logo-ut-idead.svg" alt="Universidad del Tolima · Conocimiento que transforma · Instituto de Educación a Distancia" className="h-14 w-auto" />
               <h1 className="mt-4 text-[1.6rem] leading-tight font-extrabold text-ink">{title}</h1>
               <p className="mt-1 text-sm text-muted">Panel Administrativo · IDEAD</p>
             </div>

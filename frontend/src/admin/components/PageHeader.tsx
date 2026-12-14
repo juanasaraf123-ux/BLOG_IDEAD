@@ -17,7 +17,7 @@ export function PageHeader({ title, description, icon, actions, back, eyebrow, p
 }) {
   const img = photo === false ? null : photo ?? PHOTOS[PHOTO_BY_ICON[icon ?? ''] ?? 1];
   return (
-    <header className="relative mb-6 overflow-hidden rounded-[1.375rem] bg-gradient-to-br from-ut-red via-[#b3161f] to-ut-red-dark text-white shadow-[0_18px_40px_-18px_rgb(149_21_29/0.65)]">
+    <header className="relative mb-4 overflow-hidden rounded-[1.375rem] bg-gradient-to-br from-ut-red via-[#b3161f] to-ut-red-dark text-white shadow-[0_18px_40px_-18px_rgb(149_21_29/0.65)]">
       {img && (
         <div className="absolute inset-y-0 right-0 hidden w-[38%] md:block" aria-hidden>
           <img src={img} alt="" className="h-full w-full object-cover [mask-image:linear-gradient(to_right,transparent,black_45%)] opacity-80" />
@@ -30,13 +30,13 @@ export function PageHeader({ title, description, icon, actions, back, eyebrow, p
         <path d="M0 30 C 200 10, 380 40, 600 22 S 1000 4, 1200 20 V40 H0Z" fill="#20a99c" fillOpacity=".22" />
         <path d="M0 36 C 240 22, 420 44, 660 30 S 1020 16, 1200 28 V40 H0Z" fill="#fff" fillOpacity=".10" />
       </svg>
-      <div className="relative flex flex-wrap items-center gap-4 px-5 py-6 md:px-7 md:py-7">
-        {icon && <span className="admin-glass grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl text-white shadow-lg"><Icon name={icon} /></span>}
+      <div className="relative flex flex-wrap items-center gap-3 px-5 py-4 md:px-6">
+        {icon && <span className="admin-glass grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl text-white shadow-lg"><Icon name={icon} /></span>}
         <div className="min-w-0 flex-1">
           {back && <Link to={back.to} className="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-white/90 hover:text-white hover:underline"><Icon name="chevronLeft" /> {back.label}</Link>}
           {eyebrow && <p className="text-[0.7rem] font-bold tracking-[0.14em] text-white/75 uppercase">{eyebrow}</p>}
-          <h1 className="text-2xl font-extrabold drop-shadow-sm md:text-[1.9rem]">{title}</h1>
-          {description && <p className="mt-1 max-w-3xl text-sm text-white/85 md:text-[0.95rem]">{description}</p>}
+          <h1 className="text-xl font-extrabold drop-shadow-sm md:text-[1.5rem]">{title}</h1>
+          {description && <p className="max-w-3xl text-sm text-white/85">{description}</p>}
         </div>
         {actions && <div className="relative flex flex-wrap gap-2 rounded-2xl bg-white/95 p-1.5 shadow-lg">{actions}</div>}
       </div>

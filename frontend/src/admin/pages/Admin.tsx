@@ -128,7 +128,7 @@ export function Dashboard() {
   );
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-5">
+    <div className="mx-auto max-w-[1600px] space-y-4">
       {/* Banner de bienvenida del boceto: edificio de la UT, degradado rosado-rojo, ondas y lema */}
       <section className="relative isolate overflow-hidden rounded-[1.375rem] bg-gradient-to-r from-white via-[#fbe3e4] to-[#f5b9bd] shadow-[0_18px_40px_-22px_rgb(149_21_29/0.6)]">
         <img src="/img/fondos/edificio-ut.webp" alt="Edificio de la Universidad del Tolima" className="absolute inset-y-0 left-0 -z-10 hidden h-full w-[24%] object-cover [mask-image:linear-gradient(to_right,black_75%,transparent)] md:block" />
@@ -139,16 +139,16 @@ export function Dashboard() {
           <path d="M150 200 C 240 130, 330 60, 480 0" stroke="#fff" strokeOpacity=".7" strokeWidth="2" fill="none" />
           <path d="M300 200 C 380 140, 450 80, 600 20" stroke="#20a99c" strokeOpacity=".6" strokeWidth="2" fill="none" />
         </svg>
-        <div className="flex flex-wrap items-center gap-6 px-6 py-7 md:pl-[26%] lg:pr-8">
+        <div className="flex flex-wrap items-center gap-4 px-5 py-4 md:pl-[24%] lg:pr-6">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-muted first-letter:uppercase">{today}</p>
-            <h1 className="mt-0.5 text-[1.75rem] font-extrabold text-ink md:text-[2rem]">¡Te damos la bienvenida, {first}!</h1>
+            <h1 className="text-[1.4rem] font-extrabold text-ink md:text-[1.6rem]">¡Te damos la bienvenida, {first}!</h1>
             <p className="text-[1.05rem] text-ink">Gestiona y administra el contenido del portal IDEAD</p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ut-red-dark shadow-sm ring-1 ring-ut-red/15"><Icon name="user" /> {me?.user.roles.map((r) => r.name).join(' · ') || 'Sin rol asignado'}</p>
           </div>
           <div className="hidden rounded-2xl bg-white/85 px-5 py-3 text-right shadow-lg backdrop-blur lg:block" aria-hidden>
-            <p className="font-display text-[2rem] leading-none font-extrabold text-ut-red">Conocimiento</p>
-            <p className="font-serif text-[1.6rem] leading-tight text-ink italic">que <span className="text-ut-red">Transforma</span></p>
+            <p className="font-display text-[1.5rem] leading-none font-extrabold text-ut-red">Conocimiento</p>
+            <p className="font-serif text-[1.2rem] leading-tight text-ink italic">que <span className="text-ut-red">Transforma</span></p>
           </div>
         </div>
       </section>

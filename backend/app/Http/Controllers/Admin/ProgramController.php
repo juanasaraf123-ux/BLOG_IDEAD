@@ -10,7 +10,7 @@ class ProgramController extends ResourceController
     protected string $model = \App\Models\Program::class;
     protected string $viewPermission = 'programs.edit';
     protected string $editPermission = 'programs.edit';
-    protected array $with = ['level', 'area'];
+    protected array $with = ['level', 'area', 'cover'];
     protected ?string $publishPermission = 'entities.publish';
     protected ?string $workflowField = 'publication_status';
     protected array $searchable = ['name', 'snies_code'];
@@ -32,6 +32,7 @@ class ProgramController extends ResourceController
             'duration_semesters' => 'nullable|integer|min:1|max:20',
             'credits' => 'nullable|integer|min:1|max:400',
             'description' => 'nullable|string|max:50000',
+            'cover_file_id' => 'nullable|exists:files,id',
             'qualified_registry_until' => 'nullable|date',
             'accreditation_until' => 'nullable|date',
             'status' => 'required|in:activo,en_cierre,proyectado,inactivo',

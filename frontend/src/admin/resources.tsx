@@ -184,6 +184,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     icon: 'graduation',
     title: 'Programas académicos', description: 'Ficha pública de cada programa: nivel, código SNIES, duración, créditos y registro calificado.', endpoint: 'programs', entity: 'Program', editPermission: ['programs.edit'], publishPermission: ['entities.publish'], workflowField: 'publication_status',
     fields: [
+      { name: 'cover_file_id', label: 'Foto del programa (para la tarjeta del portal)', type: 'image' },
       { name: 'name', label: 'Nombre', type: 'text', required: true, full: true },
       { name: 'snies_code', label: 'Código SNIES', type: 'text' },
       rel('level_id', 'Nivel de formación', 'education-levels', { required: true }),
@@ -198,7 +199,8 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     ],
     defaults: { modality: 'distancia', status: 'activo' },
     columns: [{ key: 'name', label: 'Programa' }, { key: 'level', label: 'Nivel', render: (r) => r.level?.name }, { key: 'snies_code', label: 'SNIES' }, { key: 'status', label: 'Estado', render: (r) => label(r.status) }],
-    card: { subtitle: (r) => r.level?.name ?? 'Programa', meta: (r) => [r.snies_code && `SNIES ${r.snies_code}`, r.modality, label(r.status)].filter(Boolean).join(' · ') },
+    imageUrls: (r) => ({ cover_file_id: r.cover?.url }),
+    card: { image: (r) => r.cover?.url, subtitle: (r) => r.level?.name ?? 'Programa', meta: (r) => [r.snies_code && `SNIES ${r.snies_code}`, r.modality, label(r.status)].filter(Boolean).join(' · ') },
   },
   oferta: {
     icon: 'table',

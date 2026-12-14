@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../../shared/icons';
 import type { NewsCard } from '../../shared/types';
-import { useSite } from '../site';
 
 /** Carrusel de fotos deslizable (como una publicación de Instagram): flechas, puntos, contador y teclado. */
 export function PhotoCarousel({ images, alt, aspect = 'aspect-[4/3]' }: { images: string[]; alt: string; aspect?: string }) {
@@ -57,11 +56,10 @@ function timeAgo(iso: string | null) {
 
 /** Avatar institucional con anillo degradado (estilo historia). */
 export function IdeadAvatar({ size = 'h-10 w-10' }: { size?: string }) {
-  const site = useSite();
   return (
     <span className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-tr from-[#f5a623] via-ut-red to-[#8e1fb0] p-[2px] ${size}`}>
       <span className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-white p-1">
-        <img src={site?.settings.logo_url ?? '/img/logo-ut-temporal.png'} alt="" className="h-full w-full object-contain" />
+        <img src="/img/logo-ut-simbolo.svg" alt="" className="h-full w-full object-contain" />
       </span>
     </span>
   );
