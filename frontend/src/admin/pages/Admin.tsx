@@ -518,7 +518,7 @@ export function Settings() {
         <div className="md:col-span-2">{t('hero_title', 'Título institucional del inicio')}</div>
         <div className="md:col-span-2">{t('hero_text', 'Descripción breve del inicio', 'textarea')}</div>
         <div className="md:col-span-2"><FieldInput def={{ name: 'official_links', label: 'Enlaces oficiales (pie de página del portal)', type: 'repeater', fields: [{ name: 'label', label: 'Nombre', type: 'text' }, { name: 'url', label: 'Dirección (https://…)', type: 'url' }] }} value={form.official_links} onChange={(v) => setForm({ ...form, official_links: v })} /></div>
-        <div className="md:col-span-2"><FieldInput def={{ name: 'social_links', label: 'Redes sociales', type: 'repeater', fields: [{ name: 'label', label: 'Red (Facebook, Instagram…)', type: 'text' }, { name: 'url', label: 'Dirección (https://…)', type: 'url' }] }} value={form.social_links} onChange={(v) => setForm({ ...form, social_links: v })} /></div>
+        <div className="md:col-span-2"><FieldInput def={{ name: 'social_links', label: 'Redes sociales del IDEAD (solo cuentas oficiales del IDEAD; si queda vacío, el pie no muestra redes)', type: 'repeater', fields: [{ name: 'label', label: 'Red (Facebook, Instagram, YouTube, X, TikTok…)', type: 'text' }, { name: 'url', label: 'Dirección (https://…)', type: 'url' }] }} value={form.social_links} onChange={(v) => setForm({ ...form, social_links: v })} /></div>
       </section>
       <section className="grid gap-4 admin-card p-5 md:grid-cols-2">
         <h2 className="font-bold md:col-span-2">Seguridad y publicación</h2>

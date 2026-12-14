@@ -93,7 +93,7 @@ class BaseCatalogSeeder extends Seeder
             'records.view', 'records.import', 'records.view_personal', 'reports.internal.export', 'reports.financial.view', 'documents.view.internal', 'documents.view.restricted', 'documents.view.financial',
             'agreements.view', 'petty_cash.view', 'content.publish', 'entities.publish', 'audit.view',
             // La coordinación administra directamente el portal (decisión D7: sin flujo de aprobación por oficinas).
-            'content.create', 'content.site', 'media.manage', 'cats.edit', 'programs.edit', 'projects.edit',
+            'content.create', 'content.site', 'media.manage', 'cats.edit', 'programs.edit', 'projects.edit', 'settings.manage',
         ]],
         'administracion_documental' => ['Administración documental', 'Registro, clasificación y control de versiones de documentos, contratos y convenios.', [
             'documents.view.internal', 'documents.view.restricted', 'documents.upload', 'documents.edit', 'documents.classify', 'documents.archive',

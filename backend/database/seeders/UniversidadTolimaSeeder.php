@@ -63,12 +63,12 @@ class UniversidadTolimaSeeder extends Seeder
             ['label' => 'Normatividad (SIAAD)', 'url' => 'http://siaad.ut.edu.co:8080/actosadministrativos/publico/documento/buscardocumento.xhtml'],
             ['label' => 'PQRDSF', 'url' => 'http://pqr.ut.edu.co/'],
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        Settings::set('social_links', json_encode([
-            ['label' => 'Facebook', 'url' => 'https://www.facebook.com/unitolima'],
-            ['label' => 'Instagram', 'url' => 'https://www.instagram.com/unitolima_ut/'],
-            ['label' => 'X (Twitter)', 'url' => 'https://twitter.com/Uni_Tolima'],
-            ['label' => 'YouTube', 'url' => 'https://www.youtube.com/user/UniversidaddelTolima'],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        // Redes sociales: deben ser las del IDEAD (decisión del IDEAD, 14-dic-2026). Las de la Universidad no se muestran;
+        // la sección del pie queda oculta hasta que se registren las del IDEAD en Configuración → Redes sociales.
+        // Si quedaron cargadas las de la Universidad de una versión anterior, se retiran; nunca se borran las que ya cargó el IDEAD.
+        if (str_contains((string) Settings::get('social_links', '[]'), 'unitolima') || str_contains((string) Settings::get('social_links', '[]'), 'Uni_Tolima')) {
+            Settings::set('social_links', '[]');
+        }
     }
 
     private function page(string $slug, string $title, string $body): void
