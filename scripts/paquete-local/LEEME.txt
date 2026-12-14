@@ -1,0 +1,39 @@
+PORTAL IDEAD - PRUEBA EN SU COMPUTADOR (Windows)
+================================================
+
+Lo que necesita (una sola vez)
+------------------------------
+1. Instale Laragon (gratis): https://laragon.org/download/
+   Elija la version "Full". Durante la instalacion deje marcadas las opciones por defecto.
+2. Abra Laragon una vez y ciérrelo (asi queda listo PHP).
+   Si al abrir INICIAR-PORTAL.bat dice que no encuentra PHP: abra Laragon,
+   menu (clic derecho) > Tools > Path > "Add Laragon to Path", y reinicie el computador.
+
+Para ver el portal
+------------------
+1. Descomprima este archivo .zip en una carpeta, por ejemplo C:\portal-idead
+   (clic derecho sobre el .zip > "Extraer todo").
+2. Abra la carpeta y haga doble clic en INICIAR-PORTAL.bat
+3. Se abre una ventana negra y luego el navegador con el portal.
+   NO cierre la ventana negra mientras usa la pagina.
+
+Direcciones
+-----------
+Portal publico:  http://127.0.0.1:8000
+Panel:           http://127.0.0.1:8000/admin/
+
+Usuarios de prueba (todos con la contrasena  Demo-IDEAD-2026! )
+--------------------------------------------------------------
+director@demo.idead.local         casi todo el panel
+comunicaciones@demo.idead.local   noticias, actividades, multimedia
+coordinador@demo.idead.local      CAT, programas, indicadores
+cajamenor@demo.idead.local        caja menor y documentos
+documental@demo.idead.local       documentos
+admin@demo.idead.local            usuarios, roles y configuracion
+
+Importante
+----------
+- Es una copia de PRUEBA: los cambios que haga (noticias, fotos, fichas) se guardan
+  solo en su computador, en backend\database\database.sqlite
+- Las cifras marcadas DEMO son de demostracion, no son datos oficiales.
+- Para empezar de cero, vuelva a descomprimir el .zip original.

@@ -112,3 +112,13 @@ Registro de errores: `backend/storage/logs/`. Modo mantenimiento: `php artisan d
 - [ ] Panel restringido por red institucional o VPN (opcional, recomendado)
 - [ ] Respaldos cifrados probados
 - [ ] Usuarios demo eliminados (no existen si nunca se ejecutó `DemoDataSeeder`)
+
+## Prueba local en un equipo Windows (sin servidor)
+
+Para revisar el portal y el panel en un solo computador, sin Node ni MySQL:
+
+1. Generar el paquete (en un equipo con PHP 8.3+, Composer y Node 22): `scripts/paquete-local.sh` → `dist-local/portal-idead-prueba-local.zip`.
+2. En el equipo Windows, instalar [Laragon](https://laragon.org/download/) (trae PHP 8.3+) y descomprimir el .zip.
+3. Doble clic en `INICIAR-PORTAL.bat`: abre <http://127.0.0.1:8000> (portal) y <http://127.0.0.1:8000/admin/> (panel).
+
+El paquete usa SQLite (`backend/database/database.sqlite`) con la información oficial precargada y los datos de **demostración** (`IDEAD_DEMO_DATA=true`); por eso nunca debe usarse en producción. En este modo Laravel sirve también el frontend compilado (ver `backend/routes/web.php`). XAMPP solo sirve si trae PHP 8.3 o superior.
