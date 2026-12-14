@@ -67,7 +67,7 @@ function History({ entity, id }: { entity: string; id: number }) {
 }
 
 function Editor({ cfg, id, onClose, onSaved }: { cfg: ResourceConfig; id: number | null; onClose: () => void; onSaved: () => void }) {
-  const { can, me } = useAuth();
+  const { can } = useAuth();
   const [item, setItem] = useState<Row | null>(null);
   const [form, setForm] = useState<Row>(cfg.defaults ?? {});
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -113,7 +113,6 @@ function Editor({ cfg, id, onClose, onSaved }: { cfg: ResourceConfig; id: number
     try { await admin.del(`${cfg.endpoint}/${id}`); onSaved(); onClose(); } catch (e) { setMsg({ kind: 'error', text: errorText(e) }); }
   };
   const status = cfg.workflowField ? item?.[cfg.workflowField] : null;
-  const isAuthor = item?.author_id && item.author_id === me?.user.id;
   const imgs = item && cfg.imageUrls ? cfg.imageUrls(item) : {};
 
   const wfActions = WF_ACTIONS.filter((a) => a.from.includes(status) && (a.publish ? can(...(cfg.publishPermission ?? [])) : can(...cfg.editPermission)));
@@ -163,8 +162,7 @@ function Editor({ cfg, id, onClose, onSaved }: { cfg: ResourceConfig; id: number
               <div className="flex flex-wrap items-center gap-2">
                 {wfActions.some((a) => a.action === 'devolver') && <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Observaciones para el autor (obligatorio si lo devuelve)" className="min-w-[12rem] flex-1 rounded-xl border border-[#e3dbd3] px-3 py-2 text-sm focus:border-ut-red focus:ring-4 focus:ring-ut-red/12 focus:outline-none" />}
                 {wfActions.map((a) => (
-                  <Button key={a.action} variant={a.variant} disabled={busy || (a.action === 'publicar' && !!isAuthor && cfg.workflowField === 'status')} onClick={() => workflow(a.action)}
-                    title={a.action === 'publicar' && isAuthor ? 'El autor no puede aprobar su propio contenido' : undefined}>{a.label}</Button>
+                  <Button key={a.action} variant={a.variant} disabled={busy} onClick={() => workflow(a.action)}>{a.label}</Button>
                 ))}
               </div>
             )}

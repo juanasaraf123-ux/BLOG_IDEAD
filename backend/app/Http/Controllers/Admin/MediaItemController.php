@@ -45,7 +45,7 @@ class MediaItemController extends ResourceController
 
     public function __construct()
     {
-        $this->workflowRequiresReview = (bool) (int) \App\Services\Settings::get('news_requires_review', 1);
+        $this->workflowRequiresReview = (bool) (int) \App\Services\Settings::get('news_requires_review', 0);
     }
 
     public function workflow(Request $request, int $id, \App\Services\ContentWorkflow $wf)

@@ -22,7 +22,7 @@ class Settings
         'max_upload_mb' => ['20', false],
         'min_cell_size' => ['5', true],
         'mfa_enforced' => ['0', false],
-        'news_requires_review' => ['1', false],
+        'news_requires_review' => ['0', false], // El IDEAD publica directamente (sin revisión de un segundo usuario); se puede activar en Configuración.
     ];
 
     public static function get(string $key, mixed $default = null): mixed

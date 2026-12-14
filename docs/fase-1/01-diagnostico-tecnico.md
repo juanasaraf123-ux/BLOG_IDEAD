@@ -254,22 +254,24 @@ Detallada en [05-compatibilidad-tecnologica.md](05-compatibilidad-tecnologica.md
 
 ## 10. Decisiones pendientes para aprobar
 
-| # | Decisión / insumo | Recomendación | Bloquea |
+Estado actualizado el **14 de diciembre de 2026** con las respuestas de la coordinación del proyecto (Centros Regionales).
+
+| # | Decisión / insumo | Recomendación inicial | Estado y decisión |
 |---|---|---|---|
-| D1 | Entregar el **boceto** (Documento 1) | — | Fase 2 |
-| D2 | Entregar **manual de identidad** y logotipos oficiales UT/IDEAD | — | Fase 2 (valores de tokens) |
-| D3 | Aprobar stack: React+TS+Vite / Laravel / MariaDB-MySQL | Aprobar | Fases 3–5 |
-| D4 | Información del servidor (lista de verificación de [05](05-compatibilidad-tecnologica.md)) y escenario de despliegue | Escenario B si el servidor actual no admite PHP ≥ 8.3 | Fase 9 (el desarrollo puede avanzar en contenedores) |
-| D5 | Umbral de supresión de celdas pequeñas (*k*) | k = 5 | Módulos 2, 4, 5, 6, 8 |
-| D6 | ¿Almacenar microdatos (registros por persona) o solo agregados? | **Solo agregados** en la fase inicial; las fuentes entregan cifras ya agregadas o plantillas que el sistema agrega sin persistir los registros individuales | Modelo de datos |
-| D7 | Quién aprueba cada tipo de información (revisor por dependencia) | Permiso `indicators.review` asignable por dependencia; por defecto, Director | Flujo de publicación |
-| D8 | Significado de CIBAGUE, PIDEAD (en metas), fuente “profesor Llanos” y demás fuentes no definidas (§3.3) | — | Catálogo de fuentes |
-| D9 | Listado oficial de CAT con coordenadas | — | Mapa y fichas CAT |
-| D10 | Autorizaciones de publicación de §4.3 | — | Indicadores AGR-S y MIX |
-| D11 | Proveedor de mapa base | Mapa vectorial propio (GeoJSON DANE), sin proveedor externo | Módulo 7 |
-| D12 | Desde qué período se publicarán las series históricas | — | Cargas iniciales |
-| D13 | Política de MFA | Obligatoria para todos los roles del panel | Autenticación |
-| D14 | Servicio de correo institucional (SMTP) para recuperación de contraseña y notificaciones | — | Fase 4 |
+| D1 | Entregar el **boceto** (Documento 1) | — | ✅ Recibido e implementado (portal y panel). |
+| D2 | Entregar **manual de identidad** y logotipos oficiales UT/IDEAD | — | ⏳ El IDEAD los entrega. Mientras tanto se usa un logotipo temporal. |
+| D3 | Aprobar stack: React+TS+Vite / Laravel / MariaDB-MySQL | Aprobar | ✅ Implementado. |
+| D4 | Información del servidor y escenario de despliegue | Escenario B si el servidor actual no admite PHP ≥ 8.3 | ✅ **Fuera del alcance:** el equipo entrega el portal terminado y documentado; la instalación la definirá quien lo reciba (ver `docs/tecnica/instalacion-despliegue.md`). Para revisión se entrega el paquete de prueba local (`scripts/paquete-local.sh`). |
+| D5 | Umbral de supresión de celdas pequeñas (*k*) | k = 5 | ✅ Se mantiene k = 5 (configurable en *Configuración*): una cifra que corresponda a menos de 5 personas se muestra como «Reservado» para que nadie pueda ser identificado por un total. |
+| D6 | ¿Almacenar microdatos o solo agregados? | Solo agregados | ✅ **Decisión: la base de datos guarda los registros completos** (módulo *Bases de datos*), con datos personales cifrados y acceso solo con permiso. El portal muestra únicamente totales. |
+| D7 | Quién aprueba cada tipo de información | Revisor por dependencia | ✅ **Decisión: no hay flujo de aprobación por oficinas.** Las oficinas solo envían información por correo cuando la tienen; la coordinación decide si sirve y la carga. Por eso la revisión previa de contenidos viene **desactivada** (`news_requires_review = 0`, activable en *Configuración*) y el menú del panel oculta Indicadores, Cargas y Solicitudes. |
+| D8 | Significado de CIBAGUE, PIDEAD y fuente «profesor Llanos» | — | ✅ Lo resuelve el equipo del IDEAD. |
+| D9 | Listado oficial de CAT con coordenadas | — | ⏳ El IDEAD entrega las coordenadas. Los 25 CAT oficiales ya están cargados. |
+| D10 | Autorizaciones de publicación de datos sensibles (§4.3) | — | ✅ **Decisión: no se publica información sensible ni de personas; solo totales y cifras.** |
+| D11 | Proveedor de mapa base | Mapa vectorial propio (GeoJSON DANE) | ✅ Implementado sin proveedor externo (sin el recuadro de San Andrés y sin puntos, por decisión del IDEAD). |
+| D12 | Desde qué período se publicarán las series históricas | — | ✅ **Decisión: desde el primer año del que existan bases de datos.** El portal muestra automáticamente los períodos cargados. |
+| D13 | Política de verificación en dos pasos (MFA) | Obligatoria para todos | ⏳ En revisión por el IDEAD. Hoy es opcional y el panel recomienda activarla (se puede volver obligatoria en *Configuración*). |
+| D14 | Correo institucional (SMTP) para recuperación de contraseña | — | ⏳ El IDEAD entrega los datos del correo. |
 
 ---
 
