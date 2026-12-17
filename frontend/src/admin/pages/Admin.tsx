@@ -36,8 +36,6 @@ const QUICK: { to: string; label: string; text: string; icon: string; tone: stri
   { to: '/informes', label: 'Generar Reportes', text: 'PDF y Excel', icon: 'download', tone: 'from-idead-blue to-[#1d4f88]', perms: ['reports.internal.export', 'petty_cash.view'] },
   { to: '/h/cat', label: 'CAT y Mapas', text: 'Fichas territoriales', icon: 'pin', tone: 'from-ut-red to-ut-red-dark', perms: ['cats.edit', 'entities.publish', 'programs.edit'] },
   { to: '/bases', label: 'Bases de Datos', text: 'Estudiantes, docentes…', icon: 'table', tone: 'from-idead-teal to-idead-teal-dark', perms: ['records.view', 'records.import'] },
-  { to: '/documentos', label: 'Documentos', text: 'Actas y contratos', icon: 'file', tone: 'from-ut-red to-ut-red-dark', perms: ['documents.view.internal', 'documents.upload'] },
-  { to: '/h/caja-menor', label: 'Caja Menor', text: 'Gastos y facturas', icon: 'money', tone: 'from-idead-teal to-idead-teal-dark', perms: ['petty_cash.view'] },
   { to: '/usuarios', label: 'Usuarios', text: 'Cuentas y roles', icon: 'user', tone: 'from-idead-blue to-[#1d4f88]', perms: ['users.view', 'users.manage'] },
 ];
 

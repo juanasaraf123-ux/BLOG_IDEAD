@@ -80,7 +80,7 @@ class DemoDataSeeder extends Seeder
         $defs = [
             'director' => ['Dirección', 'direccion@demo.idead.local', array_keys(\Database\Seeders\BaseCatalogSeeder::DEPENDENCIES)],
             'comunicaciones' => ['Comunicaciones', 'comunicaciones@demo.idead.local', ['COMUNICACIONES']],
-            'caja_menor' => ['Presupuesto y caja menor', 'presupuesto@demo.idead.local', ['CAJA_MENOR', 'PRIDEAD']],
+            'caja_menor' => ['Presupuesto', 'presupuesto@demo.idead.local', ['CAJA_MENOR', 'PRIDEAD']],
         ];
         // Cuentas de demostración de versiones anteriores: quedan desactivadas.
         User::whereIn('email', ['director@demo.idead.local', 'documental@demo.idead.local', 'cajamenor@demo.idead.local', 'coordinador@demo.idead.local', 'admin@demo.idead.local'])->update(['is_active' => false]);

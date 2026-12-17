@@ -44,7 +44,6 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
   ] },
   { section: 'Información', entries: [
     { to: '/bases', label: 'Bases de datos', icon: 'table', perms: ['records.view', 'records.import'] },
-    { to: '/documentos', label: 'Otros documentos', icon: 'file', perms: ['documents.view.internal', 'documents.view.restricted', 'documents.view.financial', 'documents.upload'] },
   ] },
   { section: 'Administración', entries: [
     { group: 'Configuración', icon: 'settings', items: [
@@ -118,7 +117,6 @@ function Shell({ children }: { children: ReactNode }) {
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const budget: { section: string; entries: Entry[] } = { section: 'Presupuesto', entries: [
     ...dossierSections.map((d) => ({ to: `/expedientes/${d.slug}`, label: d.name, icon: d.icon || 'file', perms: ['dossiers.view', 'dossiers.manage'] })),
-    { to: '/h/caja-menor', label: 'Caja menor', icon: 'money', perms: ['petty_cash.view'] },
     { to: '/h/expedientes-config', label: 'Configurar secciones', icon: 'settings', perms: ['dossiers.configure'] },
   ] };
   const allSections = [...SECTIONS.slice(0, 3), budget, ...SECTIONS.slice(3)];

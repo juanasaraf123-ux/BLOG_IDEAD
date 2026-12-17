@@ -4,3 +4,6 @@ frontend/dist/
 *.log
 dist-local/
 /backend/idead_portal
+
+# Documentos reales de ejemplo del IDEAD: solo para el paquete local, nunca al repositorio (datos de contratistas)
+/ejemplos-locales/

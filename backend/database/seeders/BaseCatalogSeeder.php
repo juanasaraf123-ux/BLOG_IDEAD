@@ -96,18 +96,18 @@ class BaseCatalogSeeder extends Seeder
         'director' => ['Director del IDEAD', 'Consulta general, supervisión, revisión y publicación de información institucional.', [
             'indicators.view_internal', 'indicators.review', 'indicators.publish', 'indicators.catalog.manage', 'scope.all_dependencies',
             'records.view', 'records.import', 'records.view_personal', 'reports.internal.export', 'reports.financial.view', 'documents.view.internal', 'documents.view.restricted', 'documents.view.financial',
-            'agreements.view', 'petty_cash.view', 'content.publish', 'entities.publish', 'audit.view',
-            // La coordinación administra directamente el portal (decisión D7: sin flujo de aprobación por oficinas).
-            'content.create', 'content.site', 'media.manage', 'cats.edit', 'programs.edit', 'projects.edit', 'settings.manage',
+            'agreements.view', 'entities.publish', 'audit.view',
+            // Fichas institucionales y configuración. Los contenidos del portal los maneja Comunicaciones (17-dic-2026).
+            'cats.edit', 'programs.edit', 'projects.edit', 'settings.manage',
             'dossiers.view', 'dossiers.configure', 'users.view', 'users.manage',
         ]],
         'administracion_documental' => ['Administración documental', 'Registro, clasificación y control de versiones de documentos, contratos y convenios.', [
             'documents.view.internal', 'documents.view.restricted', 'documents.upload', 'documents.edit', 'documents.classify', 'documents.archive',
             'agreements.view', 'agreements.manage', 'scope.all_dependencies',
         ]],
-        'caja_menor' => ['Presupuesto y caja menor', 'Expedientes de contratos, proyectos, presupuesto y eventos (sube, edita y organiza los documentos) y caja menor. La Dirección los consulta.', [
-            'petty_cash.view', 'petty_cash.manage', 'documents.view.internal', 'documents.view.restricted', 'documents.view.financial',
-            'documents.upload', 'documents.edit', 'reports.financial.view', 'agreements.view', 'agreements.manage', 'projects.edit',
+        'caja_menor' => ['Presupuesto', 'Expedientes de contratos, proyectos, presupuesto y eventos: sube, edita y organiza los documentos. La Dirección los consulta.', [
+            'documents.view.internal', 'documents.view.restricted', 'documents.view.financial',
+            'documents.upload', 'documents.edit', 'reports.financial.view',
             'dossiers.view', 'dossiers.manage', 'dossiers.configure',
         ]],
         'comunicaciones' => ['Comunicaciones', 'Noticias, actividades, fotos y videos, carrusel e imágenes de los cuadros principales del inicio; publica directamente.', [

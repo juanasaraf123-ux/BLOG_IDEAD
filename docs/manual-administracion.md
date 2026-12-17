@@ -16,9 +16,9 @@ El panel se usa con **tres inicios de sesión**:
 
 | Usuario | Rol | Qué hace |
 |---|---|---|
-| **Dirección** | Director del IDEAD | Ve todo: portal, bases de datos y los expedientes de presupuesto (consulta y descarga, sin modificarlos). Configura el sitio, los usuarios y las secciones de expedientes. |
+| **Dirección** | Director del IDEAD | Consulta y descarga los expedientes de presupuesto (sin modificarlos), bases de datos e informes; edita las fichas de CAT, programas y proyectos; configura el sitio, los usuarios y las secciones de expedientes. **No ve** el menú *Portal público* (noticias, carrusel, imágenes de los cuadros, fotos y videos): eso es solo de Comunicaciones. |
 | **Comunicaciones** | Comunicaciones | Noticias (con galería de fotos), actividades, fotos y videos, **carrusel del inicio**, **imágenes de los cuadros principales del inicio**, equipo IDEAD, cifras del inicio y páginas. Publica directamente. |
-| **Presupuesto y caja menor** | Presupuesto y caja menor | Crea los **expedientes** de contratos, proyectos, presupuesto y eventos; sube, mueve y borra sus documentos; caja menor. |
+| **Presupuesto** | Presupuesto | Crea los **expedientes** de contratos, proyectos, presupuesto y eventos; sube, mueve y borra sus documentos. |
 
 Los demás roles (coordinador, gestión documental, administrador técnico) siguen existiendo por si se necesitan más adelante; se asignan en *Configuración → Usuarios*.
 
@@ -81,7 +81,7 @@ Menú **Presupuesto**. Cada sección (Contratos, Proyectos, Presupuesto, Eventos
 
 | Sección | Etapas iniciales (se pueden cambiar) |
 |---|---|
-| Contratos | Etapa precontractual · Etapa contractual · Documentación para pagos · Acta de liquidación · Acta de adición (si aplica) |
+| Contratos (tipo inicial: OPS; se agregan más en *Configurar secciones*) | Etapa precontractual · Etapa contractual · Documentación para pagos · Acta de liquidación · Acta de adición (si aplica) |
 | Proyectos | Formulación del proyecto · Oficio de radicación |
 | Presupuesto | Proyección presupuestal IDEAD · Plan anual de adquisiciones |
 | Eventos | Evidencias (fotos, listas de asistencia) · Informe (si aplica) |
@@ -95,9 +95,9 @@ Menú **Presupuesto**. Cada sección (Contratos, Proyectos, Presupuesto, Eventos
 
 Los documentos se guardan en el almacenamiento privado (no son públicos). Cada carga, descarga y borrado queda registrado con el usuario y la hora.
 
-## 8. Caja menor
+## 8. Cargar un lote de documentos existentes
 
-Registre el gasto en *Caja menor → Gastos* y suba la factura desde el mismo formulario («Subir el archivo desde aquí»). El presupuesto muestra el valor gastado. *Informes → Informe de caja menor* exporta a Excel.
+Para pasar al sistema documentos que ya existen (p. ej. contratos de vigencias anteriores), un técnico puede ponerlos en una carpeta junto con un archivo `manifest.json` que dice a qué sección, expediente y etapa va cada uno, y ejecutar `php artisan idead:importar-expedientes <carpeta>`. Se puede repetir sin duplicar. El formato está descrito en `backend/app/Console/Commands/ImportDossiers.php`.
 
 ## 9. Informes
 

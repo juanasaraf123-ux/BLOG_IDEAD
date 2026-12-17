@@ -27,6 +27,10 @@ php artisan migrate --seed --force -q
 php artisan db:seed --class=DemoDataSeeder --force -q
 # La información oficial se aplica de nuevo al final: deja como reales los CAT y programas oficiales.
 php artisan db:seed --class=UniversidadTolimaSeeder --force -q
+# Documentos reales de ejemplo (carpeta local, fuera del repositorio): se cargan como expedientes de prueba.
+if [ -f "$ROOT/ejemplos-locales/manifest.json" ]; then
+  php artisan idead:importar-expedientes "$ROOT/ejemplos-locales"
+fi
 rm -f storage/logs/*.log
 
 cp "$ROOT/scripts/paquete-local/INICIAR-PORTAL.bat" "$ROOT/scripts/paquete-local/LEEME.txt" "$PKG/"

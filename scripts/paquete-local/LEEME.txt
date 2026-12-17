@@ -26,13 +26,15 @@ Panel:           http://127.0.0.1:8000/admin/
 
 Usuarios de prueba (todos con la contrasena  Demo-IDEAD-2026! )
 --------------------------------------------------------------
-direccion@demo.idead.local        Direccion (jefe): ve todo, incluidos los expedientes de presupuesto
+direccion@demo.idead.local        Direccion (jefe): consulta los expedientes de presupuesto, CAT, programas, configuracion
 comunicaciones@demo.idead.local   Comunicaciones: noticias, fotos y videos, carrusel e imagenes del inicio
-presupuesto@demo.idead.local      Presupuesto y caja menor: contratos, proyectos, presupuesto, eventos
+presupuesto@demo.idead.local      Presupuesto: contratos, proyectos, presupuesto, eventos
 
 Importante
 ----------
 - Los documentos pesados (hasta 100 MB por archivo) se suben uno por uno o varios a la vez.
+- Ya vienen cargados como ejemplo los documentos que envio: contrato OPS 451-2026,
+  proyecto de danza y musica y presupuesto 2027.
 - Es una copia de PRUEBA: los cambios que haga (noticias, fotos, fichas) se guardan
   solo en su computador, en backend\database\database.sqlite
 - Las cifras marcadas DEMO son de demostracion, no son datos oficiales.

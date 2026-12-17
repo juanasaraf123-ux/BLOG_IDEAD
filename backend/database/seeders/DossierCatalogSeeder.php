@@ -23,7 +23,7 @@ class DossierCatalogSeeder extends Seeder
                     ['Etapa precontractual', false], ['Etapa contractual', false], ['Documentación para pagos', false],
                     ['Acta de liquidación', false], ['Acta de adición', true],
                 ],
-                'types' => ['Prestación de servicios', 'Compraventa', 'Suministro', 'Obra', 'Consultoría', 'Arrendamiento', 'Interadministrativo', 'Otro'],
+                'types' => ['OPS'], // Por ahora solo OPS; los demás tipos se agregan en Presupuesto → Configurar secciones.
             ],
             [
                 'slug' => 'proyectos', 'name' => 'Proyectos', 'icon' => 'project', 'sort' => 2,
