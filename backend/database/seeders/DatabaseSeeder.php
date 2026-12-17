@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(BaseCatalogSeeder::class);
+        // Configuración inicial de los expedientes de presupuesto (editable desde el panel).
+        $this->call(DossierCatalogSeeder::class);
         // Información pública oficial de la Universidad del Tolima (programas, CAT, misión, publicaciones...).
         $this->call(UniversidadTolimaSeeder::class);
     }

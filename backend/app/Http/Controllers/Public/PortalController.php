@@ -125,6 +125,12 @@ class PortalController extends Controller
             $settings = Settings::publicValues();
             $settings['logo_url'] = $this->fileUrl(isset($settings['logo_file_id']) ? (int) $settings['logo_file_id'] : null);
             unset($settings['logo_file_id']);
+            // Imágenes de los cuadros principales del inicio elegidas por Comunicaciones.
+            foreach (['news', 'events', 'team'] as $card) {
+                $key = "home_card_{$card}_file_id";
+                $settings["home_card_{$card}_url"] = $this->fileUrl(isset($settings[$key]) ? (int) $settings[$key] : null);
+                unset($settings[$key]);
+            }
             foreach (['official_links', 'social_links'] as $k) {
                 $settings[$k] = json_decode($settings[$k] ?? '[]', true) ?: [];
             }

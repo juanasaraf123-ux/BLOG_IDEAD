@@ -31,6 +31,35 @@ class MiscController extends Controller
         return response()->json($stored, 201);
     }
 
+    /** Imágenes de los cuadros principales del inicio (Noticias, Actividades, Equipo): las elige Comunicaciones. */
+    private const HOME_CARDS = ['home_card_news_file_id', 'home_card_events_file_id', 'home_card_team_file_id'];
+
+    public function homeImages(Request $request)
+    {
+        abort_unless($request->user()->hasPermission('content.site'), 403);
+
+        return collect(self::HOME_CARDS)->mapWithKeys(function ($k) {
+            $id = Settings::get($k);
+            $f = $id ? \App\Models\StoredFile::find($id) : null;
+
+            return [$k => ['id' => $f?->id, 'url' => $f?->url]];
+        });
+    }
+
+    public function saveHomeImages(Request $request)
+    {
+        abort_unless($request->user()->hasPermission('content.site'), 403);
+        $data = $request->validate(collect(self::HOME_CARDS)->mapWithKeys(fn ($k) => [$k => 'nullable|exists:files,id'])->all());
+        foreach (self::HOME_CARDS as $k) {
+            if (array_key_exists($k, $data)) {
+                Settings::set($k, $data[$k] ? (string) $data[$k] : null);
+            }
+        }
+        \App\Support\PublicCache::bump();
+
+        return $this->homeImages($request);
+    }
+
     public function audit(Request $request)
     {
         abort_unless($request->user()->hasPermission('audit.view'), 403);
@@ -134,6 +163,23 @@ class MiscController extends Controller
         }
         if (DocumentController::visibleLevels($u)) {
             $out['documents'] = Document::whereIn('confidentiality', DocumentController::visibleLevels($u))->count();
+        }
+
+        // Expedientes de presupuesto: resumen por sección y últimos documentos (Presupuesto los gestiona, la Dirección los consulta).
+        if ($u->hasPermission('dossiers.view') || $u->hasPermission('dossiers.manage')) {
+            $out['dossiers'] = [
+                'sections' => \App\Models\DossierSection::where('is_active', true)->orderBy('sort')->withCount([
+                    'dossiers', 'dossiers as open_count' => fn ($q) => $q->where('status', 'en_curso'),
+                ])->get(['id', 'slug', 'name', 'icon'])->map(fn ($s) => $s->only(['slug', 'name', 'icon', 'dossiers_count', 'open_count']) + [
+                    'files_count' => \App\Models\DossierFile::whereHas('dossier', fn ($q) => $q->where('section_id', $s->id))->count(),
+                ]),
+                'recent' => \App\Models\DossierFile::with(['dossier:id,title,code,section_id', 'dossier.section:id,slug,name', 'stage:id,name', 'creator:id,name'])
+                    ->latest('id')->limit(6)->get()->map(fn ($f) => [
+                        'id' => $f->id, 'title' => $f->title, 'stage' => $f->stage?->name, 'by' => $f->creator?->name, 'at' => $f->created_at?->toIso8601String(),
+                        'dossier_id' => $f->dossier_id, 'dossier' => trim(($f->dossier?->code ? $f->dossier->code.' · ' : '').($f->dossier?->title ?? '')),
+                        'section' => $f->dossier?->section?->name, 'section_slug' => $f->dossier?->section?->slug,
+                    ]),
+            ];
         }
 
         // Cifras generales, gráficas y actividad reciente (solo agregados y contenidos institucionales, sin datos personales).

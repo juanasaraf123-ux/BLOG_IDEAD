@@ -24,7 +24,7 @@ php artisan serve
 cd frontend && npm install && npm run dev
 ```
 
-Portal: <http://localhost:5173> · Panel: <http://localhost:5173/admin/> (usuarios `director@`, `coordinador@`, `comunicaciones@`, `documental@`, `cajamenor@`, `admin@demo.idead.local`).
+Portal: <http://localhost:5173> · Panel: <http://localhost:5173/admin/> (usuarios `direccion@`, `comunicaciones@` y `presupuesto@demo.idead.local`).
 
 > Los datos de demostración están marcados como **DEMO** y nunca deben cargarse en producción. Sin ellos, el portal muestra «Información pendiente de actualización» en lugar de cifras.
 

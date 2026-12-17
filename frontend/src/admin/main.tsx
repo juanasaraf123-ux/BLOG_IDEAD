@@ -13,6 +13,8 @@ import { IndicatorDetail, IndicatorList, SubmissionDetail, SubmissionList } from
 import { Audit, Dashboard, Documents, Reports, Roles, Settings, Users } from './pages/Admin';
 import { RecordDetail, RecordsHome } from './pages/Records';
 import { HubPage, HUBS } from './pages/Hubs';
+import { DossierDetail, DossierList } from './pages/Dossiers';
+import { HomeImages } from './pages/HomeImages';
 
 /**
  * Menú lateral del boceto: entradas directas (Panel Principal, Programas, Actividades…) y grupos plegables con flecha
@@ -29,11 +31,12 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
     { to: '/h/cat', label: 'Gestión de CAT', icon: 'building', perms: ['cats.edit', 'entities.publish', 'programs.edit'] },
     { to: '/r/programas', label: 'Programas', icon: 'graduation', perms: ['programs.edit', 'entities.publish'] },
     { to: '/r/actividades', label: 'Actividades', icon: 'calendar', perms: ['content.create', 'content.publish'] },
-    { to: '/h/proyectos', label: 'Proyectos', icon: 'project', perms: ['projects.edit', 'entities.publish'] },
+    { to: '/h/proyectos', label: 'Proyectos del portal', icon: 'project', perms: ['projects.edit', 'entities.publish'] },
   ] },
   { section: 'Portal público', entries: [
     { to: '/r/noticias', label: 'Noticias', icon: 'book', perms: ['content.create', 'content.publish'] },
     { to: '/r/carrusel', label: 'Carrusel del inicio', icon: 'home', perms: ['content.site'] },
+    { to: '/imagenes-inicio', label: 'Imágenes de los cuadros', icon: 'image', perms: ['content.site'] },
     { to: '/r/multimedia', label: 'Fotos y videos', icon: 'image', perms: ['media.manage', 'content.publish'] },
     { to: '/r/equipo', label: 'Equipo IDEAD', icon: 'people', perms: ['content.site'] },
     { to: '/r/destacados', label: 'Cifras del inicio', icon: 'chart', perms: ['content.site'] },
@@ -41,10 +44,7 @@ const SECTIONS: { section: string; entries: Entry[] }[] = [
   ] },
   { section: 'Información', entries: [
     { to: '/bases', label: 'Bases de datos', icon: 'table', perms: ['records.view', 'records.import'] },
-    { group: 'Documentos y caja menor', icon: 'file', items: [
-      { to: '/documentos', label: 'Documentos', icon: 'file', perms: ['documents.view.internal', 'documents.view.restricted', 'documents.view.financial', 'documents.upload'] },
-      { to: '/h/caja-menor', label: 'Caja menor', icon: 'money', perms: ['petty_cash.view'] },
-    ] },
+    { to: '/documentos', label: 'Otros documentos', icon: 'file', perms: ['documents.view.internal', 'documents.view.restricted', 'documents.view.financial', 'documents.upload'] },
   ] },
   { section: 'Administración', entries: [
     { group: 'Configuración', icon: 'settings', items: [
@@ -89,6 +89,7 @@ function Dropdown({ button, children, label }: { button: ReactNode; children: Re
 function moduleName(pathname: string): string {
   if (pathname === '/') return 'Panel Principal';
   if (pathname.startsWith('/cuenta')) return 'Mi cuenta';
+  if (pathname.startsWith('/expedientes')) return 'Presupuesto · Expedientes';
   const hub = pathname.match(/^\/h\/([^/]+)/)?.[1];
   if (hub && HUBS[hub]) return HUBS[hub].title;
   for (const sec of SECTIONS) for (const e of sec.entries) {
@@ -109,7 +110,19 @@ function Shell({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Record<string, number>>({});
   useEffect(() => { admin.get<{ pending: Record<string, number> }>('dashboard').then((d) => setPending(d.pending ?? {})).catch(() => {}); }, [pathname]);
   const allowed = (i: Item) => i.perms.length === 0 || can(...i.perms);
-  const sections = SECTIONS.map((sec) => ({
+  // Secciones de expedientes (Contratos, Proyectos, Presupuesto, Eventos…): vienen de la configuración, no del código.
+  const [dossierSections, setDossierSections] = useState<{ slug: string; name: string; icon: string }[]>([]);
+  useEffect(() => {
+    if (!can('dossiers.view', 'dossiers.manage')) return;
+    admin.get<{ data: { slug: string; name: string; icon: string }[] }>('dossier-sections', { is_active: 1, per_page: 50 }).then((r) => setDossierSections(r.data)).catch(() => {});
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  const budget: { section: string; entries: Entry[] } = { section: 'Presupuesto', entries: [
+    ...dossierSections.map((d) => ({ to: `/expedientes/${d.slug}`, label: d.name, icon: d.icon || 'file', perms: ['dossiers.view', 'dossiers.manage'] })),
+    { to: '/h/caja-menor', label: 'Caja menor', icon: 'money', perms: ['petty_cash.view'] },
+    { to: '/h/expedientes-config', label: 'Configurar secciones', icon: 'settings', perms: ['dossiers.configure'] },
+  ] };
+  const allSections = [...SECTIONS.slice(0, 3), budget, ...SECTIONS.slice(3)];
+  const sections = allSections.map((sec) => ({
     ...sec,
     entries: sec.entries.map((e) => ('group' in e ? { ...e, items: e.items.filter(allowed) } : e)).filter((e) => ('group' in e ? e.items.length > 0 : allowed(e))),
   })).filter((sec) => sec.entries.length);
@@ -259,6 +272,9 @@ function Protected() {
         <Route path="/cuenta" element={<Account />} />
         <Route path="/r/:name" element={<ResourceRoute />} />
         <Route path="/h/:hub" element={<HubPage />} />
+        <Route path="/expedientes/:section" element={<DossierList />} />
+        <Route path="/expedientes/:section/:id" element={<DossierDetail />} />
+        <Route path="/imagenes-inicio" element={<HomeImages />} />
         <Route path="*" element={<p>Página no encontrada.</p>} />
       </Routes>
     </Shell>

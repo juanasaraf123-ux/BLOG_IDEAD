@@ -65,6 +65,14 @@ Route::prefix('admin/v1')->name('admin.')->group(function () {
         Route::get('audit', [Admin\MiscController::class, 'audit']);
         Route::get('history/{type}/{id}', [Admin\MiscController::class, 'history'])->whereNumber('id');
         Route::get('settings', [Admin\MiscController::class, 'settings']);
+        Route::get('home-images', [Admin\MiscController::class, 'homeImages']);
+        Route::put('home-images', [Admin\MiscController::class, 'saveHomeImages']);
+
+        // Expedientes: documentos de cada expediente (carga uno por uno; archivos pesados)
+        Route::post('dossiers/{id}/files', [Admin\DossierFileController::class, 'store'])->whereNumber('id')->middleware('throttle:uploads');
+        Route::put('dossier-files/{id}', [Admin\DossierFileController::class, 'update'])->whereNumber('id');
+        Route::get('dossier-files/{id}/download', [Admin\DossierFileController::class, 'download'])->whereNumber('id');
+        Route::delete('dossier-files/{id}', [Admin\DossierFileController::class, 'destroy'])->whereNumber('id');
         Route::put('settings', [Admin\MiscController::class, 'saveSettings']);
 
         // Usuarios, roles y permisos
@@ -153,6 +161,10 @@ Route::prefix('admin/v1')->name('admin.')->group(function () {
             'document-categories' => Admin\DocumentCategoryController::class,
             'petty-cash-budgets' => Admin\PettyCashBudgetController::class,
             'petty-cash-expenses' => Admin\PettyCashExpenseController::class,
+            'dossier-sections' => Admin\DossierSectionController::class,
+            'dossier-stages' => Admin\DossierStageController::class,
+            'dossier-types' => Admin\DossierTypeController::class,
+            'dossiers' => Admin\DossierController::class,
         ];
         foreach ($resources as $uri => $controller) {
             Route::get($uri, [$controller, 'index']);

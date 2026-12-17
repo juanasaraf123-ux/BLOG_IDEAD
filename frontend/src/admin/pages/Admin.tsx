@@ -93,6 +93,40 @@ export function Dashboard() {
   const charts = data?.charts;
   const territory = (charts?.territory ?? {}) as Record<string, { name: string; value: number }>;
   const demo = null;
+  // Las cifras y gráficas del portal se muestran a quien gestiona el portal; Presupuesto ve sus expedientes.
+  const portalRole = can('content.create', 'content.site', 'content.publish', 'records.view', 'indicators.view_internal');
+  const dossiers = data?.dossiers as { sections: Row[]; recent: Row[] } | undefined;
+  const dossierBlock = dossiers && (
+    <Card title="Presupuesto y expedientes" subtitle="Contratos, proyectos, presupuesto y eventos" icon="money">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {dossiers.sections.map((s) => (
+          <Link key={s.slug} to={`/expedientes/${s.slug}`} className="admin-card-hover flex items-center gap-3 rounded-2xl border border-[#ece4dc] bg-gradient-to-b from-white to-ivory p-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-ut-red to-ut-red-dark text-lg text-white shadow"><Icon name={s.icon || 'file'} /></span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-bold text-ink">{s.name}</span>
+              <span className="block text-xs text-muted">{s.dossiers_count} expedientes · {s.files_count} documentos</span>
+              {s.open_count > 0 && <span className="block text-[0.7rem] font-semibold text-[#1d4f88]">{s.open_count} en curso</span>}
+            </span>
+          </Link>
+        ))}
+      </div>
+      <p className="mt-4 mb-1 text-xs font-bold tracking-wide text-muted uppercase">Últimos documentos subidos</p>
+      {dossiers.recent.length === 0 ? <p className="text-sm text-muted">Aún no hay documentos.</p> : (
+        <ul className="divide-y divide-line">
+          {dossiers.recent.map((f) => (
+            <li key={f.id}>
+              <Link to={`/expedientes/${f.section_slug}/${f.dossier_id}`} className="flex items-center gap-3 rounded-xl px-1 py-2 hover:bg-ivory">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ut-red-50 text-ut-red"><Icon name="file" /></span>
+                <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-sm font-semibold text-ink">{f.title}</span>
+                  <span className="block truncate text-xs text-muted">{f.section} · {f.dossier}{f.stage ? ` · ${f.stage}` : ''}</span></span>
+                <span className="shrink-0 text-right text-[0.7rem] text-muted">{f.by}<br />{timeAgo(f.at)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
 
   const recent = data?.recent && (
     <Card title="Actividad Reciente" icon="history"
@@ -145,7 +179,7 @@ export function Dashboard() {
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-muted first-letter:uppercase">{today}</p>
             <h1 className="text-[1.4rem] font-extrabold text-ink md:text-[1.6rem]">¡Te damos la bienvenida, {first}!</h1>
-            <p className="text-[1.05rem] text-ink">Gestiona y administra el contenido del portal IDEAD</p>
+            <p className="text-[1.05rem] text-ink">{portalRole ? 'Gestiona y administra el contenido del portal IDEAD' : 'Gestiona los expedientes de contratos, proyectos, presupuesto y eventos'}</p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ut-red-dark shadow-sm ring-1 ring-ut-red/15"><Icon name="user" /> {me?.user.roles.map((r) => r.name).join(' · ') || 'Sin rol asignado'}</p>
           </div>
           <div className="hidden rounded-2xl bg-white/85 px-5 py-3 text-right shadow-lg backdrop-blur lg:block" aria-hidden>
@@ -160,7 +194,8 @@ export function Dashboard() {
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-5">
           {loading && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((k) => <div key={k} className="skeleton h-24" />)}</div>}
-          {data?.kpis && (
+          {!portalRole && dossierBlock}
+          {portalRole && data?.kpis && (
             <section aria-label="Indicadores generales" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {KPI_CARDS.map((k) => {
                 const v = (data.kpis[k.key] ?? { value: null, note: 'Sin datos' }) as Row;
@@ -185,7 +220,8 @@ export function Dashboard() {
             </section>
           )}
 
-          {charts && (
+          {portalRole && dossierBlock}
+          {portalRole && charts && (
             <>
               <div className="grid gap-5 lg:grid-cols-2">
                 <Card title="Estudiantes matriculados" subtitle={<>Últimos {charts.enrollment.length} semestres · M02-I01 {demo}</>} icon="students">
@@ -215,7 +251,7 @@ export function Dashboard() {
         </div>
 
         <aside className="min-w-0 space-y-5" aria-label="Actividad y accesos">
-          {recent}
+          {portalRole && recent}
           {quickCard}
           {data && Object.keys(data.pending).some((k) => VISIBLE_PENDING.includes(k)) && (
             <Card title="Mis pendientes" icon="clock">

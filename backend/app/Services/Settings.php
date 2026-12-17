@@ -20,6 +20,11 @@ class Settings
         'hero_text' => ['Consulta la oferta académica, los Centros de Atención Tutorial y los indicadores institucionales del IDEAD.', true],
         'logo_file_id' => [null, true],
         'max_upload_mb' => ['20', false],
+        'max_dossier_upload_mb' => ['100', false],
+        // Imágenes de los cuadros principales del inicio (las elige Comunicaciones).
+        'home_card_news_file_id' => [null, true],
+        'home_card_events_file_id' => [null, true],
+        'home_card_team_file_id' => [null, true],
         'min_cell_size' => ['5', true],
         'mfa_enforced' => ['0', false],
         'news_requires_review' => ['0', false], // El IDEAD publica directamente (sin revisión de un segundo usuario); se puede activar en Configuración.

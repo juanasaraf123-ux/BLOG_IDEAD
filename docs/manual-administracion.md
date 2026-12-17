@@ -10,18 +10,17 @@ Acceso: `https://<dominio>/admin` (enlace «Funcionarios» del portal). El menú
 - **Cambiar contraseña** en *Mi cuenta* (mínimo 12 caracteres con mayúsculas, minúsculas, números y símbolos).
 - Cierre siempre la sesión con **Salir** en equipos compartidos.
 
-## 2. Roles
+## 2. Usuarios y roles (decisión del 17 de diciembre de 2026)
 
-| Rol | Puede |
-|---|---|
-| **Director del IDEAD** | Consultar todo lo interno, revisar y aprobar lotes de datos, publicar indicadores, contenidos y fichas, editar la ficha técnica de los indicadores (metodología y autorización), ver documentos internos, restringidos y financieros, informes y auditoría |
-| **Administración documental** | Cargar, clasificar, versionar y archivar documentos; gestionar convenios |
-| **Caja menor** | Registrar presupuestos, gastos y facturas; subir contratos, convenios y proyectos de inversión con sus documentos; informe de caja menor |
-| **Comunicaciones** | Crear y editar noticias, actividades, multimedia y páginas; carrusel, cifras destacadas y equipo. Publica **previa aprobación** de un revisor |
-| **Coordinador / responsable** | Registrar e importar datos de los indicadores **de sus dependencias**, enviarlos a revisión; editar CAT, programas, oferta, proyectos y listados |
-| **Administrador técnico** | Usuarios, roles, permisos, catálogos, configuración y auditoría. **No** ve documentos financieros ni restringidos ni datos de indicadores |
+El panel se usa con **tres inicios de sesión**:
 
-Los roles son configurables en *Roles y permisos*; nadie puede modificar sus propios roles.
+| Usuario | Rol | Qué hace |
+|---|---|---|
+| **Dirección** | Director del IDEAD | Ve todo: portal, bases de datos y los expedientes de presupuesto (consulta y descarga, sin modificarlos). Configura el sitio, los usuarios y las secciones de expedientes. |
+| **Comunicaciones** | Comunicaciones | Noticias (con galería de fotos), actividades, fotos y videos, **carrusel del inicio**, **imágenes de los cuadros principales del inicio**, equipo IDEAD, cifras del inicio y páginas. Publica directamente. |
+| **Presupuesto y caja menor** | Presupuesto y caja menor | Crea los **expedientes** de contratos, proyectos, presupuesto y eventos; sube, mueve y borra sus documentos; caja menor. |
+
+Los demás roles (coordinador, gestión documental, administrador técnico) siguen existiendo por si se necesitan más adelante; se asignan en *Configuración → Usuarios*.
 
 ## 3a. Bases de datos (estudiantes, docentes, graduados, personal)
 
@@ -57,6 +56,9 @@ En la ficha técnica del indicador el Director registra la **metodología** (y l
 
 ## 5. Contenidos (Comunicaciones)
 
+**Inicio del portal:** *Portal público → Carrusel del inicio* (máximo 6 imágenes visibles, en el orden indicado; para quitar una, ábrala y use «Eliminar» o desmarque «Se muestra en el portal») e *Imágenes de los cuadros* (foto de los cuadros «Noticias Destacadas», «Próximas Actividades» y «Equipo IDEAD»). Las noticias admiten una portada y hasta 12 fotos más que se ven en carrusel.
+
+
 Noticias, Actividades, Multimedia y Páginas siguen el flujo **Borrador → Enviar a revisión → Aprobar y publicar** (o **Devolver**). Una fecha de publicación futura programa el contenido. *Despublicar* lo retira. El HTML se limpia automáticamente al guardar (no se permiten scripts). Las fotografías solo se publican si se marca la **autorización de uso de imagen**. Cada registro tiene **Historial de cambios**.
 
 *Cifras destacadas* del inicio se conectan a un indicador o a un conteo de registros publicados: nunca se escriben a mano.
@@ -72,6 +74,26 @@ Noticias, Actividades, Multimedia y Páginas siguen el flujo **Borrador → Envi
 ## 7. Documentos
 
 *Documentos → Cargar documento*: título, categoría, confidencialidad (Público, Interno, Restringido, Financiero), dependencia y archivo (PDF, Word, Excel, PowerPoint, ODF, CSV, JPG, PNG; tamaño máximo configurable). Se rechazan ejecutables y archivos cuyo contenido no coincide con su extensión. **Nueva versión** conserva las anteriores. Toda descarga de documentos no públicos queda en la auditoría. Solo los documentos *Público* y *Vigente* se pueden descargar en el portal.
+
+## 7b. Presupuesto: expedientes (contratos, proyectos, presupuesto, eventos)
+
+Menú **Presupuesto**. Cada sección (Contratos, Proyectos, Presupuesto, Eventos) es una lista de **expedientes**; cada expediente guarda sus documentos **por etapa**:
+
+| Sección | Etapas iniciales (se pueden cambiar) |
+|---|---|
+| Contratos | Etapa precontractual · Etapa contractual · Documentación para pagos · Acta de liquidación · Acta de adición (si aplica) |
+| Proyectos | Formulación del proyecto · Oficio de radicación |
+| Presupuesto | Proyección presupuestal IDEAD · Plan anual de adquisiciones |
+| Eventos | Evidencias (fotos, listas de asistencia) · Informe (si aplica) |
+
+1. *Presupuesto → Contratos → Nuevo expediente*: nombre u objeto, número de contrato, tipo de contrato, vigencia, contratista, valor y fechas. Guardar.
+2. Dentro del expediente, en cada etapa: **Subir documentos** (o arrastrarlos). Se pueden elegir varios a la vez; se suben de uno en uno con barra de progreso. Formatos: PDF, Word, Excel (también .xls/.doc antiguos), PowerPoint, OpenDocument, CSV, imágenes. Tamaño máximo por archivo: 100 MB (*Configuración*).
+3. Un documento subido en la etapa equivocada se **mueve** con el selector que aparece al pasar el cursor; se **borra** con la papelera.
+4. La lista muestra cuántas etapas obligatorias tienen documentos (p. ej. 3/4) y permite buscar por número, nombre o contratista y filtrar por tipo, vigencia y estado.
+
+**Nada está fijo en el sistema:** en *Presupuesto → Configurar secciones* se crean o renombran secciones, se agregan etapas (y se marcan como «si aplica»), se agregan tipos (de contrato, de evento…) y se cambian los nombres de los datos que se piden («Número de contrato», «Contratista», «Valor»…). Si un nombre se deja vacío, ese dato no se pide en esa sección.
+
+Los documentos se guardan en el almacenamiento privado (no son públicos). Cada carga, descarga y borrado queda registrado con el usuario y la hora.
 
 ## 8. Caja menor
 

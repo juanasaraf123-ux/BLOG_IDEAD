@@ -93,6 +93,34 @@ export const admin = {
     return adminRequest<T>('POST', path, fd);
   },
   url: (path: string, params?: Query) => `/api/admin/v1/${path}${qs(params)}`,
+  /** Carga con barra de progreso (archivos pesados): onProgress recibe 0–100. */
+  uploadWithProgress: async <T,>(path: string, file: File, extra: Record<string, string>, onProgress: (pct: number) => void): Promise<T> => {
+    await ensureCsrf();
+    const fd = new FormData();
+    fd.append('file', file);
+    Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
+    return new Promise<T>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/admin/v1/${path}`);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+      const token = xsrf();
+      if (token) xhr.setRequestHeader('X-XSRF-TOKEN', token);
+      xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+      xhr.onerror = () => reject(new ApiError(0, 'Se perdió la conexión durante la carga. Intente de nuevo.'));
+      xhr.onload = () => {
+        let body: unknown = null;
+        try { body = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch { body = xhr.responseText; }
+        if (xhr.status >= 200 && xhr.status < 300) return resolve(body as T);
+        if (xhr.status === 401) window.dispatchEvent(new Event(SESSION_EXPIRED));
+        const b = body as { message?: string; errors?: Record<string, string[]> } | null;
+        const msg = xhr.status === 413 ? 'El archivo es demasiado grande para el servidor.' : b?.message || `Error ${xhr.status}`;
+        reject(new ApiError(xhr.status, msg, b?.errors ?? {}, body));
+      };
+      xhr.send(fd);
+    });
+  },
 };
 
 export function errorText(e: unknown): string {

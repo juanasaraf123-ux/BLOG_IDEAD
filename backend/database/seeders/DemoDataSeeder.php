@@ -76,14 +76,14 @@ class DemoDataSeeder extends Seeder
     {
         $password = env('DEMO_PASSWORD', 'Demo-IDEAD-2026!');
         $deps = Dependency::pluck('id', 'code');
+        // Tres inicios de sesión (decisión del IDEAD, 17-dic-2026): Dirección, Comunicaciones y Presupuesto/caja menor.
         $defs = [
-            'director' => ['Director', 'director@demo.idead.local', ['DIRECCION']],
-            'administracion_documental' => ['Gestión documental', 'documental@demo.idead.local', ['GESTION_DOC']],
-            'caja_menor' => ['Caja menor', 'cajamenor@demo.idead.local', ['CAJA_MENOR']],
+            'director' => ['Dirección', 'direccion@demo.idead.local', array_keys(\Database\Seeders\BaseCatalogSeeder::DEPENDENCIES)],
             'comunicaciones' => ['Comunicaciones', 'comunicaciones@demo.idead.local', ['COMUNICACIONES']],
-            'coordinador' => ['Coordinador DARCA/CRIDEAD', 'coordinador@demo.idead.local', array_keys(\Database\Seeders\BaseCatalogSeeder::DEPENDENCIES)],
-            'admin_tecnico' => ['Administrador técnico', 'admin@demo.idead.local', []],
+            'caja_menor' => ['Presupuesto y caja menor', 'presupuesto@demo.idead.local', ['CAJA_MENOR', 'PRIDEAD']],
         ];
+        // Cuentas de demostración de versiones anteriores: quedan desactivadas.
+        User::whereIn('email', ['director@demo.idead.local', 'documental@demo.idead.local', 'cajamenor@demo.idead.local', 'coordinador@demo.idead.local', 'admin@demo.idead.local'])->update(['is_active' => false]);
         $out = [];
         foreach ($defs as $role => [$name, $email, $depCodes]) {
             $u = User::firstOrNew(['email' => $email]);
@@ -95,6 +95,10 @@ class DemoDataSeeder extends Seeder
             $u->dependencies()->sync(collect($depCodes)->map(fn ($c) => $deps[$c] ?? null)->filter()->values());
             $out[$role] = $u;
         }
+        // Los datos de ejemplo que antes registraban otros roles quedan a nombre de estas tres cuentas.
+        $out['administracion_documental'] = $out['caja_menor'];
+        $out['coordinador'] = $out['director'];
+        $out['admin_tecnico'] = $out['director'];
 
         return $out;
     }

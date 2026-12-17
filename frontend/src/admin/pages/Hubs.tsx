@@ -10,6 +10,15 @@ import { RESOURCES } from '../resources';
  * cada pestaña es una lista de RESOURCES y solo aparece si el rol puede usarla.
  */
 export const HUBS: Record<string, { title: string; description: string; icon: string; eyebrow: string; tabs: { key: string; label: string; perms: string[] }[] }> = {
+  'expedientes-config': {
+    title: 'Configuración de expedientes', eyebrow: 'Presupuesto', icon: 'settings',
+    description: 'Secciones, etapas y tipos de los expedientes. Todo se puede cambiar aquí sin tocar el sistema.',
+    tabs: [
+      { key: 'exp-secciones', label: 'Secciones', perms: ['dossiers.configure'] },
+      { key: 'exp-etapas', label: 'Etapas', perms: ['dossiers.configure'] },
+      { key: 'exp-tipos', label: 'Tipos', perms: ['dossiers.configure'] },
+    ],
+  },
   'inicio-portal': {
     title: 'Página de inicio del portal', eyebrow: 'Portal público', icon: 'home',
     description: 'Lo que ve primero el público: imágenes del carrusel, cifras destacadas, equipo del IDEAD y categorías de noticias.',

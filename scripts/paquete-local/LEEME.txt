@@ -26,15 +26,13 @@ Panel:           http://127.0.0.1:8000/admin/
 
 Usuarios de prueba (todos con la contrasena  Demo-IDEAD-2026! )
 --------------------------------------------------------------
-director@demo.idead.local         casi todo el panel
-comunicaciones@demo.idead.local   noticias, actividades, multimedia
-coordinador@demo.idead.local      CAT, programas, indicadores
-cajamenor@demo.idead.local        caja menor y documentos
-documental@demo.idead.local       documentos
-admin@demo.idead.local            usuarios, roles y configuracion
+direccion@demo.idead.local        Direccion (jefe): ve todo, incluidos los expedientes de presupuesto
+comunicaciones@demo.idead.local   Comunicaciones: noticias, fotos y videos, carrusel e imagenes del inicio
+presupuesto@demo.idead.local      Presupuesto y caja menor: contratos, proyectos, presupuesto, eventos
 
 Importante
 ----------
+- Los documentos pesados (hasta 100 MB por archivo) se suben uno por uno o varios a la vez.
 - Es una copia de PRUEBA: los cambios que haga (noticias, fotos, fichas) se guardan
   solo en su computador, en backend\database\database.sqlite
 - Las cifras marcadas DEMO son de demostracion, no son datos oficiales.

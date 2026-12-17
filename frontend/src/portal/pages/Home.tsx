@@ -35,15 +35,15 @@ export default function Home() {
             <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <FeatureCard icon="book" title="Noticias Destacadas" link="/noticias" linkLabel="Ver más"
                 media={data.news.some((n) => n.images?.length || n.image_url) ? <NewsSlider news={data.news} /> : undefined}
-                image={news?.image_url ?? '/img/home/estudiantes-circulo.jpg'} imageAlt={news?.image_url ? news.title : 'Estudiantes del IDEAD reunidos en el campus'}>
+                image={news?.image_url ?? site?.settings.home_card_news_url ?? '/img/home/estudiantes-circulo.jpg'} imageAlt={news?.image_url ? news.title : 'Estudiantes del IDEAD reunidos en el campus'}>
                 {news ? <><span className="line-clamp-3 font-semibold text-ink">{news.title}</span><span className="mt-1 block text-xs">{fmtDate(news.date)} {news.is_demo && <DemoBadge />}</span></> : 'Conoce lo que sucede en el IDEAD y sus Centros de Atención Tutorial.'}
               </FeatureCard>
               <FeatureCard icon="calendar" title="Próximas Actividades" link="/actividades" linkLabel="Ver calendario"
-                image="/img/home/estudiantes-circulo.jpg" imageAlt="Estudiantes del IDEAD reunidos en el campus">
+                image={site?.settings.home_card_events_url ?? "/img/home/estudiantes-circulo.jpg"} imageAlt="Actividades del IDEAD">
                 {event ? <><span className="line-clamp-3 font-semibold text-ink">{event.title}</span><span className="mt-1 block text-xs">{fmtDate(event.starts_at)} {event.is_demo && <DemoBadge />}</span></> : 'Consulta la agenda académica y las actividades de los CAT.'}
               </FeatureCard>
               <FeatureCard icon="people" title="Equipo IDEAD" link="/sobre-idead" linkLabel="Conoce más"
-                image={data.team.find((t) => t.photo_url)?.photo_url ?? "/img/home/grupo-idead.jpg"} imageAlt="Equipo del IDEAD">
+                image={site?.settings.home_card_team_url ?? data.team.find((t) => t.photo_url)?.photo_url ?? "/img/home/grupo-idead.jpg"} imageAlt="Equipo del IDEAD">
                 {data.team.length ? `${data.team.slice(0, 3).map((t) => t.name).join(' · ')}` : 'Conoce las dependencias que acompañan tu proceso formativo.'}
               </FeatureCard>
               <CoverageCard cats={data.cats} />

@@ -70,7 +70,7 @@ echo    PORTAL IDEAD - PRUEBA LOCAL
 echo  ============================================================
 echo    Portal publico:  http://127.0.0.1:8000
 echo    Panel:           http://127.0.0.1:8000/admin/
-echo    Usuario:         director@demo.idead.local
+echo    Usuarios:        direccion@ / comunicaciones@ / presupuesto@demo.idead.local
 echo    Contrasena:      Demo-IDEAD-2026!
 echo.
 echo    NO CIERRE ESTA VENTANA mientras usa la pagina.
@@ -81,7 +81,10 @@ echo    Encendiendo el portal... el navegador se abrira en unos segundos.
 echo.
 rem Abre el navegador cuando el portal ya responde (espera hasta 30 segundos).
 start "" /b powershell -NoProfile -Command "for($i=0;$i -lt 30;$i++){try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/up -TimeoutSec 2 | Out-Null; break}catch{Start-Sleep 1}}; Start-Process 'http://127.0.0.1:8000'"
-php artisan serve --host=127.0.0.1 --port=8000 --tries=1
+rem Servidor de PHP con limites amplios para documentos pesados (expedientes de hasta 100 MB).
+cd public
+php -d upload_max_filesize=200M -d post_max_size=210M -d memory_limit=512M -d max_execution_time=600 -d max_input_time=600 -S 127.0.0.1:8000 ..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php
+cd ..
 echo.
 echo  El portal se detuvo. Si aparece un error arriba, copielo y envielo para revisarlo.
 echo  (Si dice que el puerto 8000 esta ocupado, cierre las otras ventanas negras del portal o reinicie el equipo.)

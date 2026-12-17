@@ -64,6 +64,11 @@ class BaseCatalogSeeder extends Seeder
             'petty_cash.view' => 'Consultar caja menor',
             'petty_cash.manage' => 'Registrar presupuestos, facturas y soportes de caja menor',
         ],
+        'Expedientes (presupuesto, contratos, proyectos, eventos)' => [
+            'dossiers.view' => 'Consultar expedientes y descargar sus documentos',
+            'dossiers.manage' => 'Crear y editar expedientes; subir, mover y borrar documentos',
+            'dossiers.configure' => 'Configurar secciones, etapas, tipos y nombres de los campos de los expedientes',
+        ],
         'Contenidos' => [
             'content.create' => 'Crear y editar noticias, actividades y páginas',
             'content.publish' => 'Revisar, aprobar y publicar contenidos',
@@ -94,17 +99,19 @@ class BaseCatalogSeeder extends Seeder
             'agreements.view', 'petty_cash.view', 'content.publish', 'entities.publish', 'audit.view',
             // La coordinación administra directamente el portal (decisión D7: sin flujo de aprobación por oficinas).
             'content.create', 'content.site', 'media.manage', 'cats.edit', 'programs.edit', 'projects.edit', 'settings.manage',
+            'dossiers.view', 'dossiers.configure', 'users.view', 'users.manage',
         ]],
         'administracion_documental' => ['Administración documental', 'Registro, clasificación y control de versiones de documentos, contratos y convenios.', [
             'documents.view.internal', 'documents.view.restricted', 'documents.upload', 'documents.edit', 'documents.classify', 'documents.archive',
             'agreements.view', 'agreements.manage', 'scope.all_dependencies',
         ]],
-        'caja_menor' => ['Caja menor', 'Caja menor, presupuestos, contratos, convenios y proyectos de inversión: registro, documentos y soportes.', [
+        'caja_menor' => ['Presupuesto y caja menor', 'Expedientes de contratos, proyectos, presupuesto y eventos (sube, edita y organiza los documentos) y caja menor. La Dirección los consulta.', [
             'petty_cash.view', 'petty_cash.manage', 'documents.view.internal', 'documents.view.restricted', 'documents.view.financial',
             'documents.upload', 'documents.edit', 'reports.financial.view', 'agreements.view', 'agreements.manage', 'projects.edit',
+            'dossiers.view', 'dossiers.manage', 'dossiers.configure',
         ]],
-        'comunicaciones' => ['Comunicaciones', 'Creación y edición de noticias, actividades, fotografías y novedades (publicación previa autorización).', [
-            'content.create', 'content.site', 'media.manage',
+        'comunicaciones' => ['Comunicaciones', 'Noticias, actividades, fotos y videos, carrusel e imágenes de los cuadros principales del inicio; publica directamente.', [
+            'content.create', 'content.publish', 'content.site', 'media.manage',
         ]],
         'coordinador' => ['Coordinador / responsable de dependencia', 'Registro y actualización de indicadores e información de su dependencia; envío a revisión.', [
             'indicators.view_internal', 'indicators.submit', 'indicators.import', 'reports.internal.export', 'documents.view.internal', 'documents.upload',
